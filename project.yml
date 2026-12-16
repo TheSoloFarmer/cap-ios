@@ -10,8 +10,8 @@ targets:
     platform: iOS
     sources:
       - path: TheCapiOS/Sources
-    resources:
       - path: TheCapiOS/Web
+        buildPhase: resources
         type: folder
     settings:
       base:
