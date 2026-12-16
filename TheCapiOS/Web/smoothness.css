@@ -1,0 +1,201 @@
+/* smoothness.css — premium motion layer
+   Every rule here is ADDITIVE: it overrides nothing that works, only fills gaps.
+   GPU-accelerated (transform + opacity only), respects prefers-reduced-motion. */
+
+/* ══════════════ 1. VIEW TRANSITIONS ══════════════
+   After first reveal, re-switching between tabs was instant (no animation).
+   Now every re-switch gets a fast, subtle cross-fade so the eye never loses context.
+   The first reveal uses view-entering (style.css) which takes priority. */
+.view.active:not(.view-entering) { animation: viewCross .18s cubic-bezier(.22,.61,.36,1) both; }
+@keyframes viewCross { from { opacity: .82; } to { opacity: 1; } }
+
+/* ══════════════ 2. NAV BAR ACTIVE INDICATOR ══════════════
+   A sliding gold dot under the active tab, so the eye tracks which tab you're on. */
+.nav-bar { position: relative; }
+.nav-items { position: relative; }
+.nav-item { position: relative; }
+.nav-item::after {
+    content: ""; position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+    width: 3px; height: 0; border-radius: 2px; background: var(--accent);
+    transition: height .28s cubic-bezier(.22,1,.36,1), opacity .22s;
+    opacity: 0;
+}
+.nav-item.active::after { height: 22px; opacity: 1; }
+
+/* Phone bottom bar variant: horizontal indicator at top instead */
+@media (max-width: 600px) {
+    .nav-item::after {
+        right: auto; top: 0; left: 50%; transform: translateX(-50%);
+        width: 0; height: 3px;
+    }
+    .nav-item.active::after { width: 22px; height: 3px; }
+}
+
+/* ══════════════ 3. CARD ENTRY ANIMATIONS ══════════════
+   Movie cards, scene cards, download cards — they all lacked entry motion.
+   Uses the staggered var(--ci) pattern: JS sets --ci per card index. */
+/* Cards use .card-new (set by smoothness.js on newly added cards only) so they
+   don't re-animate every time the user switches tabs. */
+.mov-card.card-new { animation: cardIn .4s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--ci, 0) * 35ms); }
+.scene-card.card-new { animation: cardIn .38s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--ci, 0) * 30ms); }
+.download-card.card-new { animation: cardIn .36s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--ci, 0) * 25ms); }
+
+@keyframes cardIn {
+    from { opacity: 0; transform: translateY(12px) scale(.97); }
+    60%  { opacity: 1; }
+    to   { opacity: 1; transform: none; }
+}
+
+/* Study/book cards */
+.study-card.card-new { animation: cardIn .38s cubic-bezier(.22,1,.36,1) both; animation-delay: calc(var(--ci, 0) * 30ms); }
+
+/* ══════════════ 4. IMAGE FADE-IN ══════════════
+   Images pop in without grace. This makes every lazy-loaded image ease in. */
+.mov-poster img, .an-poster img, .star-thumb img, .scene-thumb img,
+.star-hero, .pv-poster, .bk-cover img, .study-card-thumb img {
+    opacity: 0; transition: opacity .32s ease;
+}
+.mov-poster img.loaded, .an-poster img.loaded, .star-thumb img.loaded, .scene-thumb img.loaded,
+.star-hero.loaded, .pv-poster.loaded, .bk-cover img.loaded, .study-card-thumb img.loaded {
+    opacity: 1;
+}
+/* No animation fallback — the .loaded class (set by smoothness.js) is the only
+   reveal path, so images never re-animate on tab switch. */
+
+/* ══════════════ 5. TOGGLE BOUNCE ══════════════ */
+.toggle::after { transition: transform .24s cubic-bezier(.34,1.4,.64,1), background .2s; }
+.toggle { transition: background .24s cubic-bezier(.22,.61,.36,1); }
+
+/* ══════════════ 6. SHEET & DIALOG EXIT ANIMATIONS ══════════════ */
+.panel-scrim { transition: opacity .28s var(--ease); }
+.preview-panel { transition: transform .32s cubic-bezier(.22,1,.36,1); }
+
+/* Detail scrims: smooth exit */
+.an-detail-scrim { transition: opacity .22s ease; }
+.an-detail-scrim[hidden] { opacity: 0; pointer-events: none; transition: opacity .22s ease; }
+
+/* More sheet close */
+.nav-more-scrim { transition: opacity .22s ease; }
+.nav-more-sheet { transition: transform .26s cubic-bezier(.22,1,.36,1); }
+
+/* Taste sheet entrance */
+.taste-ov { animation: sheetScrimIn .22s ease both; }
+.taste-sheet { animation: sheetSlideUp .3s cubic-bezier(.22,1,.36,1) both; }
+@keyframes sheetScrimIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes sheetSlideUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* Scene modal entrance: already has caScaleIn, add a slight spring */
+.scene-modal.show { animation: sheetScaleIn .34s cubic-bezier(.22,1.1,.36,1); }
+@keyframes sheetScaleIn { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: none; } }
+
+/* ══════════════ 7. CHIP SELECT ══════════════
+   Chips already have chipIn on add; give the active state a subtle bounce. */
+.cat-pill, .chip, .taste-chip, .ent-seg-btn, .mov-tab {
+    transition: transform .18s cubic-bezier(.22,1,.36,1), background .18s, color .18s, border-color .18s, box-shadow .18s;
+}
+.cat-pill:active, .chip:active, .taste-chip:active, .ent-seg-btn:active, .mov-tab:active {
+    transform: scale(.94);
+}
+
+/* ══════════════ 8. CONTAIN / WILL-CHANGE FOR COMPOSITING ══════════════
+   Tell the browser these grid containers are independent layers — prevents
+   layout thrash when cards animate or images load within them. */
+.mov-grid, .an-grid, .scene-grid, .poster-grid, .star-grid {
+    contain: layout style;
+}
+#hsFeed { contain: layout; }
+
+/* Animated elements get compositing hints */
+.view.active { will-change: opacity; }
+.preview-panel { will-change: transform; }
+.nav-more-sheet { will-change: transform; }
+.toast { will-change: transform, opacity; }
+
+/* ══════════════ 9. SCROLL SMOOTHNESS ══════════════
+   Momentum scrolling on all scroll containers. */
+.settings-body, .an-detail-box, #starsBody, #movBody, .taste-sheet,
+.lib-grid-wrap, .reader-scroll, .downloads-body {
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+}
+
+/* Smooth scroll for in-page anchors */
+.settings-body, .an-detail-box { scroll-behavior: smooth; }
+
+/* ══════════════ 10. MICRO-INTERACTIONS ══════════════ */
+
+/* Nav items: subtle lift on active */
+.nav-item { transition: background .16s var(--ease), color .16s var(--ease), transform .14s var(--ease); }
+.nav-item:active { transform: scale(.93); }
+
+/* Icon buttons */
+.icon-btn { transition: transform .14s var(--ease), background .14s; }
+.icon-btn:active { transform: scale(.88); }
+
+/* Search result cards: hover lift */
+.result { transition: transform .14s var(--ease), border-color .14s, background .14s; }
+@media (hover: hover) { .result:hover { transform: translateY(-2px); } }
+
+/* Movie card hover */
+.mov-card { transition: transform .18s var(--ease); }
+@media (hover: hover) { .mov-card:hover { transform: translateY(-3px); } }
+.mov-card:active { transform: scale(.97); }
+
+/* Star card press */
+.star-card { transition: transform .14s var(--ease); }
+.star-card:active { transform: scale(.96); }
+
+/* Download card press */
+.download-card { transition: transform .14s var(--ease), border-color .14s; }
+.download-card:active { transform: scale(.98); }
+
+/* Heart / like pop — enhance the existing animation */
+.hs-like-burst { animation: likeHeartBurst .55s cubic-bezier(.22,1,.36,1) both; }
+@keyframes likeHeartBurst {
+    0%   { transform: scale(0); opacity: 0; }
+    30%  { transform: scale(1.3); opacity: 1; }
+    50%  { transform: scale(.9); }
+    70%  { transform: scale(1.08); }
+    100% { transform: scale(1); opacity: 1; }
+}
+
+/* ══════════════ 11. LOADING PROGRESS ══════════════
+   Smooth the download progress bar */
+.lib-dlbar i { transition: width .5s cubic-bezier(.22,.61,.36,1); }
+
+/* ══════════════ 12. SETTING GROUPS ENTRANCE ══════════════
+   Settings groups already animate in with setGroupIn; reinforce with contain */
+.set-group { contain: layout style; }
+
+/* ══════════════ 13. FOCUS RING ══════════════ */
+*:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    transition: outline-offset .12s ease;
+}
+
+/* ══════════════ REDUCED MOTION ══════════════
+   Respect accessibility: strip ALL added motion. */
+@media (prefers-reduced-motion: reduce) {
+    .view.active { animation: none; }
+    .mov-card.card-new, .scene-card.card-new, .download-card.card-new, .study-card.card-new { animation: none; opacity: 1; }
+    .mov-poster img, .an-poster img, .star-thumb img, .scene-thumb img,
+    .star-hero, .pv-poster, .bk-cover img, .study-card-thumb img { opacity: 1; }
+    .toggle::after { transition-duration: .01s; }
+    .nav-item::after { transition-duration: .01s; }
+    .taste-ov, .taste-sheet, .scene-modal.show { animation: none; }
+    .cat-pill:active, .chip:active, .taste-chip:active, .ent-seg-btn:active,
+    .mov-tab:active, .nav-item:active, .icon-btn:active, .mov-card:active,
+    .star-card:active, .download-card:active { transform: none; }
+    .mov-card:hover, .result:hover { transform: none; }
+    .hs-like-burst { animation-duration: .01s; }
+    .settings-body, .an-detail-box { scroll-behavior: auto; }
+}
+
+/* PERF (2026-11-24, from the owner phone's live probe): Home held 219 backdrop-blur layers (40 cards x card+badge+rating, 35 star-cat,
+   16 settings groups...). Blur on repeated items overloads the WebView compositor -> sluggish scroll/taps. Solid fills look the same at
+   these sizes; the few single bars/sheets (nav, header, modals) keep their blur. */
+.mov-card, .mov-badge, .mov-rating, .star-cat, .cat-pill, .set-group, .set-anim, .ent-sort-icon, .star-badge, .study-save, .study-dl, .scene-dl, .lib-dltag {
+    -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+.mov-card .mov-badge { background: rgba(0,0,0,.74); }
+.mov-rating { background: rgba(0,0,0,.76); }

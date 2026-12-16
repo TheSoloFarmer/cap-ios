@@ -1,0 +1,139 @@
+/* Cap Link UI (shared by the phone app and the PC build). Uses the app's theme tokens only. */
+.cl-sec { margin: 4px 0 10px; }
+.cl-lead { font-size: 13px; color: var(--text-dim); line-height: 1.45; margin: 0 2px 10px; }
+.cl-group { background: var(--bg-elev); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 12px; }
+.cl-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border-top: 1px solid var(--border); }
+.cl-row:first-child { border-top: 0; }
+.cl-row .cl-l { min-width: 0; flex: 1; }
+.cl-row .cl-t { font-size: 15px; font-weight: 600; color: var(--text); }
+.cl-row .cl-d { font-size: 12.5px; color: var(--text-dim); margin-top: 2px; line-height: 1.4; }
+.cl-row .cl-act { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; flex: none; }
+.cl-input { background: var(--bg); color: var(--text); border: 1px solid var(--border-strong); border-radius: 9px; padding: 9px 11px; font-size: 14px; min-width: 0; width: 100%; box-sizing: border-box; }
+.cl-input:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+.cl-code-in { text-transform: uppercase; letter-spacing: .22em; font-family: ui-monospace, Consolas, monospace; font-weight: 700; text-align: center; }
+.cl-inline { display: flex; gap: 8px; width: 100%; }
+.cl-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--text-faint); display: inline-block; margin-right: 8px; flex: none; }
+.cl-dot.on { background: var(--green); box-shadow: 0 0 0 3px rgba(48, 209, 88, .18); }
+.cl-name { display: flex; align-items: center; }
+.cl-code { text-align: center; padding: 16px 14px 14px; border-top: 1px solid var(--border); }
+.cl-code b { display: block; font-family: ui-monospace, Consolas, monospace; font-size: 34px; letter-spacing: .26em; color: var(--accent); padding-left: .26em; }
+.cl-code span { display: block; font-size: 12.5px; color: var(--text-dim); margin-top: 6px; line-height: 1.4; }
+.cl-kicon { display: inline-flex; color: var(--accent); margin-right: 8px; flex: none; }
+.cl-empty { padding: 14px; font-size: 13px; color: var(--text-faint); }
+.cl-err { color: var(--red); font-size: 12.5px; padding: 0 14px 10px; }
+
+/* availability chips (Library + download cards) */
+.cl-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
+.cl-chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 4px 9px; border-radius: 999px;
+    background: rgba(232, 190, 85, .14); color: var(--accent); border: 1px solid rgba(232, 190, 85, .35); cursor: default; line-height: 1.2; }
+.cl-chip.act { cursor: pointer; background: var(--accent-fill); color: var(--on-accent-fill, #1c1c1e); border-color: transparent; }
+.cl-chip.act:active { transform: scale(.96); }
+.mov-poster .cl-chips { position: absolute; left: 6px; bottom: 6px; margin: 0; z-index: 3; }
+.mov-poster .cl-chip { background: rgba(20, 20, 22, .82); backdrop-filter: blur(6px); }
+.mov-poster .cl-chip.act { background: var(--accent-fill); }
+
+/* header button (Library): status dot bottom-right, transfer count top-right */
+.cl-hbtn { position: relative; }
+.cl-hbtn .cl-badge { position: absolute; top: -2px; right: -2px; min-width: 16px; height: 16px; border-radius: 8px; background: var(--accent-fill);
+    color: var(--on-accent-fill, #1c1c1e); font-size: 10px; font-weight: 800; display: flex; align-items: center; justify-content: center; padding: 0 3px; box-sizing: border-box; }
+.cl-hbtn .cl-badge[hidden] { display: none; }
+.cl-hled { position: absolute; right: 0; bottom: 0; width: 11px; height: 11px; border-radius: 50%; box-sizing: border-box; pointer-events: none;
+    background: var(--text-faint, #8a8a8e); border: 2px solid var(--bg, #0e0e10); }
+.cl-hled-on { background: var(--green, #30d158); }
+.cl-hled-warn { background: var(--accent, #e8be55); }
+.cl-hled-bad { background: var(--red, #ff453a); }
+.cl-hled-off { background: var(--text-faint, #8a8a8e); }
+.cl-hbtn[data-state="off"] svg { opacity: .6; }
+
+/* drawer connection strip (state + Pair) and on/off switch in the drawer header */
+.cl-dh .cl-dsw { margin-left: auto; }
+.cl-dh h3 { flex: 1; }
+.cl-dstat { flex: none; display: flex; align-items: center; gap: 10px; margin: 2px 12px 4px; padding: 8px 10px; border-radius: 14px; background: var(--bg); border: 1px solid var(--border); }
+.cl-dst-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.cl-dst-ic { position: relative; flex: none; width: 36px; height: 36px; border-radius: 11px; display: inline-flex; align-items: center; justify-content: center; background: rgba(232, 190, 85, .14); color: var(--accent); }
+.cl-dst-ic .cl-hled { right: -3px; bottom: -3px; border-color: var(--bg, #0e0e10); }
+.cl-dst-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; }
+.cl-dst-tx b { font-size: 13.5px; font-weight: 700; }
+.cl-dst-tx small { font-size: 12px; color: var(--text-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cl-dst-go { flex: none; display: inline-flex; color: var(--text-dim); }
+.cl-dst-pair { flex: none; display: inline-flex; align-items: center; gap: 5px; }
+.cl-doff { margin: 10px 4px 14px; }
+.cl-don { width: 100%; padding: 13px 16px; border-radius: 14px; font-size: 15px; }
+
+/* drawer */
+.cl-scrim { position: fixed; inset: 0; background: var(--scrim); z-index: 9400; opacity: 0; transition: opacity .18s; }
+.cl-scrim.show { opacity: 1; }
+.cl-drawer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9500; max-height: 84vh; display: flex; flex-direction: column;
+    background: var(--bg-elev); border: 1px solid var(--border-strong); border-bottom: 0; border-radius: 18px 18px 0 0; box-shadow: var(--shadow);
+    transform: translateY(105%); transition: transform .22s ease; padding-bottom: calc(var(--sab, 0px) + 8px); }
+.cl-drawer.show { transform: none; }
+.cl-dh { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px 6px; gap: 10px; }
+.cl-dh h3 { margin: 0; font-size: 17px; color: var(--text); }
+.cl-dh, .cl-foot { flex: none; }
+.cl-tabs::-webkit-scrollbar { display: none; }
+.cl-tabs { scrollbar-width: none; flex: none; display: flex; gap: 6px; padding: 6px 12px 8px; overflow-x: auto; }
+.cl-tab { flex: none; padding: 8px 14px; line-height: 1.2; white-space: nowrap; border-radius: 999px; font-size: 13px; font-weight: 650; color: var(--text-dim); background: var(--btn-bg); border: 1px solid var(--btn-brd); cursor: pointer; }
+.cl-tab.on { background: var(--accent-fill); color: var(--on-accent-fill, #1c1c1e); border-color: transparent; }
+.cl-body { overflow-y: auto; padding: 4px 12px 8px; flex: 1; min-height: 120px; -webkit-overflow-scrolling: touch; }
+.cl-item { display: flex; align-items: center; gap: 10px; padding: 10px 6px; border-bottom: 1px solid var(--border); }
+.cl-item input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--accent-fill); flex: none; }
+.cl-item .cl-i-main { min-width: 0; flex: 1; }
+.cl-item .cl-i-name { font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-item .cl-i-sub { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.cl-foot { display: flex; gap: 8px; padding: 8px 12px 4px; border-top: 1px solid var(--border); }
+.cl-foot .btn { flex: 1; }
+.cl-bar { height: 5px; border-radius: 3px; background: var(--btn-bg); overflow: hidden; margin-top: 6px; }
+.cl-bar i { display: block; height: 100%; background: var(--accent-fill); width: 0; transition: width .3s; }
+.cl-tx-err { color: var(--red); }
+
+/* Browse: poster cards (same look as the Library grid) */
+.cl-filters { display: flex; gap: 6px; padding: 2px 2px 10px; overflow-x: auto; }
+.cl-fchip { flex: none; padding: 6px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 650; color: var(--text-dim); background: var(--btn-bg); border: 1px solid var(--btn-brd); cursor: pointer; }
+.cl-fchip.on { color: var(--accent); border-color: rgba(232, 190, 85, .5); background: rgba(232, 190, 85, .12); }
+.cl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 16px 12px; padding: 2px 2px 12px; align-items: stretch; }
+.cl-card { min-width: 0; display: flex; flex-direction: column; }
+.cl-poster { position: relative; aspect-ratio: 2 / 3; border-radius: 12px; overflow: hidden; background: var(--bg-elev2); cursor: pointer; border: 1px solid var(--border); }
+.cl-pimg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.cl-ph { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; color: var(--accent);
+    background: radial-gradient(120% 90% at 50% 0%, rgba(232, 190, 85, .16), transparent 62%), linear-gradient(165deg, var(--bg-elev2), var(--bg)); }
+.cl-ph svg { opacity: .8; }
+.cl-ph b { font-size: 30px; letter-spacing: .04em; color: var(--text); opacity: .9; font-weight: 800; }
+.cl-kind { position: absolute; left: 6px; top: 6px; padding: 2px 7px; border-radius: 999px; background: rgba(0, 0, 0, .62); color: #fff; font-size: 10px; font-weight: 700; letter-spacing: .4px; backdrop-filter: blur(4px); z-index: 2; }
+.cl-rate { position: absolute; right: 5px; top: 6px; z-index: 2; transform: scale(.86); transform-origin: top right; }
+.cl-pstate { position: absolute; left: 6px; right: 6px; bottom: 6px; z-index: 2; display: flex; }
+.cl-chip.cl-state { background: rgba(20, 20, 22, .82); backdrop-filter: blur(6px); font-size: 11px; padding: 3px 8px; }
+.cl-chip.both { color: var(--green); border-color: rgba(48, 209, 88, .45); background: rgba(48, 209, 88, .14); }
+.cl-chip.cl-state.both { background: rgba(20, 20, 22, .82); }
+.cl-dinfo .cl-chip.cl-state { background: rgba(232, 190, 85, .14); backdrop-filter: none; }
+.cl-dinfo .cl-chip.cl-state.both { background: rgba(48, 209, 88, .14); }
+.cl-chip.part { color: var(--text); }
+.cl-ctitle { font-size: 13px; font-weight: 650; color: var(--text); margin-top: 8px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; cursor: pointer; }
+.cl-card > .cl-cmeta:last-of-type { margin-bottom: 8px; }
+.cl-cmeta { font-size: 12px; color: var(--text-dim); margin-top: 3px; line-height: 1.3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-cact { margin-top: auto; position: relative; top: 0; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+.cl-cact span, .cl-epbtn span { white-space: nowrap; }
+.btn.busy { opacity: .6; }
+.cl-det .btn.small { margin-bottom: 10px; display: inline-flex; align-items: center; gap: 6px; }
+.cl-dhead { display: flex; gap: 14px; align-items: flex-start; }
+.cl-dposter { width: 110px; flex: none; cursor: default; }
+.cl-dinfo { min-width: 0; flex: 1; }
+.cl-dinfo h4 { margin: 0 0 4px; font-size: 17px; line-height: 1.25; color: var(--text); }
+.cl-dinfo h4 span { color: var(--text-dim); font-weight: 500; font-size: 14px; }
+.cl-dall { margin-top: 12px; display: inline-flex; align-items: center; gap: 7px; }
+.cl-eplist { margin-top: 14px; border-top: 1px solid var(--border); }
+.cl-ep { display: flex; align-items: center; gap: 12px; padding: 10px 2px; border-bottom: 1px solid var(--border); }
+.cl-epn { width: 30px; height: 30px; border-radius: 9px; background: var(--bg-elev2); display: flex; align-items: center; justify-content: center; color: var(--accent); flex: none; font-size: 13px; }
+.cl-epn b { font-weight: 800; color: var(--text); }
+.cl-epm { min-width: 0; flex: 1; }
+.cl-ept { font-size: 14px; font-weight: 600; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cl-eps2 { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+.cl-epbtn { display: inline-flex; align-items: center; gap: 6px; flex: none; }
+@media (min-width: 900px) {
+    .cl-drawer { left: auto; right: 18px; bottom: 18px; width: 640px; max-height: 76vh; border-radius: 16px; border-bottom: 1px solid var(--border-strong); }
+    .cl-scrim { background: transparent; }
+}
+/* Send chip while the other device is offline: same button, explains itself when tapped */
+.cl-chip.act.off { opacity: .72; }
+
+.cl-sendbtn.off, #libSelSend.off { opacity: .72; }
+.cl-sendbtn { display: inline-flex; align-items: center; gap: 6px; }

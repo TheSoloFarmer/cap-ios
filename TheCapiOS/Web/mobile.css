@@ -1,0 +1,134 @@
+/* Android / phone layout: keep the exact desktop look & theme, but turn the fixed
+   side rail into a bottom nav bar, give content the full width, and respect the
+   device's safe areas (status bar / notch on top, gesture or button nav at the
+   bottom) so nothing collides with the system UI. The --sa* vars are also set
+   from Kotlin (real inset pixels) as a guaranteed fallback if env() reports 0. */
+:root {
+    --sat: 0px;   /* safe-area top    (status bar / notch) */
+    --sab: 0px;   /* safe-area bottom (nav / gesture bar)  */
+    --sal: 0px;   /* safe-area left   (landscape notch)    */
+    --sar: 0px;   /* safe-area right  */
+}
+
+@media (max-width: 720px) {
+    #app { flex-direction: column; height: 100dvh; }
+
+    /* content fills everything between the status bar and the bottom nav */
+    .content {
+        order: 1; flex: none; width: 100%; box-sizing: border-box;
+        height: calc(100dvh - 53px - max(env(safe-area-inset-bottom, 0px), var(--sab)));
+        padding-left: max(env(safe-area-inset-left, 0px), var(--sal));
+        padding-right: max(env(safe-area-inset-right, 0px), var(--sar));
+    }
+
+    /* push the top of each view below the status bar / notch */
+    .search-header, .view-head, .ent-top { padding-top: calc(10px + max(env(safe-area-inset-top, 0px), var(--sat))); }
+
+    /* side rail -> bottom nav bar, lifted clear of the gesture/nav bar */
+    .sidebar {
+        order: 2;
+        position: fixed; left: 0; right: 0; bottom: 0; width: 100%;
+        height: calc(53px + max(env(safe-area-inset-bottom, 0px), var(--sab)));
+        padding: 0 0 max(env(safe-area-inset-bottom, 0px), var(--sab));
+        flex-direction: row; align-items: stretch; z-index: 60;
+        border-right: none; border-top: 1px solid var(--border);
+        overflow-x: auto; overflow-y: hidden; -webkit-overflow-scrolling: touch;
+        background: var(--bg-elev, var(--bg));
+        /* PERF: the bottom bar is fixed over everything that scrolls, so its backdrop blur re-samples the
+           moving content EVERY frame — the single biggest per-frame GPU cost on mid/low phones. 30px→12px
+           (≈ far cheaper radius), and dropped entirely on the low tier (see .fx-lite rule below). */
+        backdrop-filter: blur(12px) saturate(120%);
+        -webkit-backdrop-filter: blur(12px) saturate(120%);
+    }
+    body.fx-lite .sidebar, body[data-tier="low"] .sidebar {
+        backdrop-filter: none !important; -webkit-backdrop-filter: none !important;
+        background: var(--bg-elev, var(--bg)) !important;
+    }
+    .brand, .nav-spacer, .conn-pill { display: none; }   /* no room on a bottom bar */
+
+    /* .nav-items holds 7 tabs; Settings is an 8th tab OUTSIDE it. Weight nav-items at 7 and
+       Settings at 1 so all EIGHT tabs are exactly equal width (Settings no longer hogs space). */
+    .nav-items { flex-direction: row; gap: 0; flex: 7 1 0; min-width: 0; }
+    .nav-item {
+        position: relative;
+        flex: 1 1 0; min-width: 0;                /* all 8 items share the width — no sideways scroll */
+        flex-direction: column; gap: 3px;
+        justify-content: center; align-items: center;
+        padding: 7px 2px 6px; border-radius: 0; overflow: visible;
+        font-weight: 600; color: var(--text-dim);
+        transition: color .18s var(--ease);
+    }
+    /* Short 1-word labels (Reels/Watch/Status…) at a readable size — no truncation. */
+    .nav-item span:not(.nav-badge) { flex: none; font-size: 10.5px; line-height: 1; letter-spacing: -.2px;
+        white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+    .nav-item svg { width: 22px; height: 22px; }
+    .nav-item:active { background: transparent; }
+    /* Consistent, refined line weight across the whole set — rounded joins read as premium. */
+    .nav-item > svg { stroke-width: 1.85; stroke-linecap: round; stroke-linejoin: round;
+        transition: transform .2s var(--ease), filter .2s var(--ease), color .18s var(--ease); }
+    .nav-item:not(.active) > svg { color: #938a76; }   /* warm muted (matches the gold theme) instead of cold gray */
+    /* Premium active state: a gold icon that lifts + glows, a glowing indicator pill, and a soft halo. */
+    .nav-item.active { background: transparent !important; color: var(--accent); }
+    .nav-item.active > svg { color: var(--accent); filter: drop-shadow(0 0 6px rgba(232,190,85,.5)); transform: translateY(-1px) scale(1.08); }
+    .nav-item.active span:not(.nav-badge) { text-shadow: 0 0 10px rgba(232,190,85,.35); }
+    .nav-item.active::before { content: ""; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+        width: 22px; height: 3px; border-radius: 0 0 4px 4px;
+        background: linear-gradient(90deg, transparent, var(--accent) 28%, #fff0c4 50%, var(--accent) 72%, transparent);
+        box-shadow: 0 0 9px 1px rgba(232,190,85,.7); }
+    .nav-item.active::after { content: ""; position: absolute; top: 3px; left: 50%; transform: translateX(-50%);
+        width: 44px; height: 30px; border-radius: 50%; z-index: -1; pointer-events: none;
+        background: radial-gradient(50% 60% at 50% 50%, rgba(232,190,85,.22), transparent 72%); }
+    .nav-badge { position: absolute; top: 2px; right: calc(50% - 20px); }
+    .sidebar > .nav-item { flex: 1 1 0; min-width: 0; }   /* the Settings button shares width too */
+
+    /* comfortable side gutters on phone */
+    .search-header { padding-left: 16px; padding-right: 16px; padding-bottom: 8px; }
+    .view-head, .settings-body { padding-left: 16px; padding-right: 16px; }
+
+    /* Header: let the title keep the first line and drop the search/action row to
+       its own full-width line below, so search bars are never squeezed or clipped
+       (fixes Stars/Movies/Downloads header search bars on narrow screens). */
+    .view-head { flex-wrap: wrap; gap: 10px; }
+    .head-actions { width: 100%; min-width: 0; }
+    .head-actions .magnet-input { flex: 1 1 auto; width: auto; min-width: 0; }
+    /* Short-title screens: let the search/paste row SHARE the title line instead of dropping to
+       its own full-width band (reclaims ~50px over the content on each). */
+    #view-stars .head-actions, #view-downloads .head-actions { width: auto; flex: 1 1 auto; min-width: 0; }
+
+    /* Settings fields: fluid so label + input never overflow a narrow row. */
+    .set-row { flex-wrap: wrap; }
+    .set-row input[type="text"] { width: 100%; max-width: 260px; min-width: 0; }
+
+    /* filters: category strip (swipeable) and Sort share ONE row — the pills scroll under their
+       own overflow so they can't collide with the fixed-width Sort control (reclaims ~42px). */
+    .filters { flex-direction: row; align-items: center; gap: 10px; margin-top: 10px; }
+    .cat-pills {
+        flex: 1 1 auto; min-width: 0;
+        flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden;
+        -webkit-overflow-scrolling: touch; padding-bottom: 2px;
+        scrollbar-width: none;
+        /* fade the pills out before the Sort control instead of a hard half-cut */
+        -webkit-mask-image: linear-gradient(90deg, #000 0, #000 86%, transparent 100%);
+                mask-image: linear-gradient(90deg, #000 0, #000 86%, transparent 100%);
+    }
+    .cat-pills::-webkit-scrollbar { display: none; }
+    .cat-pill { flex: 0 0 auto; }
+    .sort-wrap { flex: 0 0 auto; justify-content: flex-end; padding-left: 10px; margin-left: 2px; border-left: 1px solid var(--border); }
+
+    /* Hot Scroll is a full-screen feed — one compact toolbar (search + topics + order), below the
+       status bar. The nav already labels the section, so there's no title line. */
+    #view-hotscroll .hs-top { padding-top: calc(6px + max(env(safe-area-inset-top, 0px), var(--sat))); }
+    /* Keep the caption clear of the gesture bar when the feed goes full-screen. */
+    body.hs-immersive #view-hotscroll .hs-cap { padding-bottom: calc(22px + max(env(safe-area-inset-bottom, 0px), var(--sab))); }
+    body.hs-immersive #view-hotscroll .hs-seek { bottom: max(env(safe-area-inset-bottom, 0px), var(--sab)); }
+
+    /* keep any scroll views clear of the fixed bottom nav */
+    .results, .download-list, .strm-scroll, .hs-scroll, #libList { padding-bottom: 12px; }
+
+    /* lift floating UI clear of the fixed bottom nav (~58px + safe area) */
+    .toast { bottom: calc(74px + max(env(safe-area-inset-bottom, 0px), var(--sab))); }
+    .now-playing { bottom: calc(74px + max(env(safe-area-inset-bottom, 0px), var(--sab))); width: min(560px, 92vw); }
+
+    /* match the 16px side gutter used everywhere else (was 30px) */
+    .hs-topics { padding-left: 16px; padding-right: 16px; }
+}

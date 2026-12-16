@@ -1,0 +1,231 @@
+/* =====================================================================================
+   sf-videos.css — ADDITIVE styles for the VIDEOS discovery surface (window.SFVideos).
+   Pairs with study-fusion.css: that file owns the --hs-* tokens + the shared grid grammar
+   (.sf, .sf-cv/.sf-cv-frame/.sf-cv-play/.sf-cv-dur, .sf-badge.v, .sf-grid, .sf-shelf,
+   .sf-chips/.sf-chip, .sf-search, .sf-sechead, .sf-cats/.cat-tile, .sf-tile, .sf-load/.sf-empty,
+   .hs-reveal).  THIS file ONLY adds the video-specific pieces (prefix .sfv-*) and a save
+   affordance on the reused cover card.  All colours come from the --hs-* tokens so the surface
+   themes itself under .sf in both the dark (The Cap) and ivory (White Cap) palettes.
+   Flat CSS only — NO backdrop-filter, NO infinite animation.  prefers-reduced-motion honoured.
+   ===================================================================================== */
+
+.sfv-root { position: relative; }
+
+/* give the reused .sf-cv-play glyph a sensible size inside the video cover */
+.sf-cv-play svg { width: 44px; height: 44px; }
+
+/* While the Hot landing is up, the reel feed's chrome + action rail must NEVER show behind/over it. */
+body.hot-landing-on #hsOverlay, body.hot-landing-on #hsTop, body.hot-landing-on #hsScroll { display: none !important; }
+
+/* ===== HOT LANDING — 4 carved-plaque cards (2x2), themed per world (art plan 2026-10-28) ===== */
+.hot-landing { position: absolute; inset: 0; z-index: 20; padding: calc(10px + max(env(safe-area-inset-top,0px), var(--sat,0px))) 16px calc(14px + max(env(safe-area-inset-bottom,0px), var(--sab,0px))); display: flex; flex-direction: column; box-sizing: border-box; background: radial-gradient(120% 70% at 50% 0%, #211a26, #141016 72%); }
+.hl-head { display: flex; align-items: center; gap: 10px; margin: 2px 2px 14px; }
+.hl-head .hl-mark img { width: 32px; height: 32px; display: block; }
+.hl-head h1 { font-size: 25px; font-weight: 900; color: #e8be55; letter-spacing: .3px; margin: 0; }
+.hl-grid { flex: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 13px; min-height: 0; }
+.hl-card { position: relative; overflow: hidden; border: none; cursor: pointer; border-radius: 18px; padding: 15px; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-end; gap: 1px;
+  background: linear-gradient(160deg,#241b28,#141016); box-shadow: inset 0 0 0 1px rgba(232,190,85,.22), 0 10px 28px -12px #000; color: #f3eef8; transition: transform .15s var(--ease,ease); -webkit-tap-highlight-color: transparent; text-align: left; }
+.hl-card:active { transform: scale(.97); }
+.hl-card::before { content: ""; position: absolute; inset: -32% -22% auto auto; width: 72%; height: 155%; z-index: 0; pointer-events: none; opacity: .55; }
+.hl-scroll::before,.hl-hentai::before { background: radial-gradient(55% 55% at 72% 22%, rgba(255,61,154,.4), transparent 70%); }
+.hl-videos::before { background: radial-gradient(55% 55% at 72% 22%, rgba(232,190,85,.3), transparent 70%); }
+.hl-manga::before { background: radial-gradient(55% 55% at 72% 22%, rgba(176,126,56,.34), transparent 70%); }
+.hl-card > * { position: relative; z-index: 1; }
+.hl-title { font-size: 16.5px; font-weight: 800; letter-spacing: .2px; }
+.hl-sub { font-size: 11.5px; color: rgba(247,227,161,.62); }
+
+/* ===== Videos hub interest panel (hidden, toggled by the filter icon in the header) ===== */
+/* Topic/filter icon button in the Videos header — same style as Hot Scroll's search button */
+.vid-topic-btn { flex: 0 0 auto; padding: 6px 8px; border-radius: 8px; border: none; background: transparent; color: var(--accent,#e8be55); cursor: pointer; display: flex; align-items: center; position: relative; }
+.vid-topic-btn:active { opacity: .65; }
+/* Badge: small count of saved interests over the icon */
+.vid-topic-btn[data-badge]:not([data-badge=""])::after { content: attr(data-badge); position: absolute; top: 2px; right: 2px; background: var(--accent,#e8be55); color: #000; font-size: 9px; font-weight: 900; width: 14px; height: 14px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+/* Slide-down panel (collapsible, sits between header and mode-bar) */
+.vid-int-panel { background: rgba(255,255,255,.04); border-bottom: 1px solid rgba(255,255,255,.1); padding: 10px 14px 4px; }
+:root[data-theme="light"] .vid-int-panel { background: rgba(0,0,0,.04); border-bottom: 1px solid rgba(0,0,0,.08); }
+.vid-int-panel-head { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; opacity: .55; margin-bottom: 8px; display: flex; align-items: center; gap: 8px; }
+.vid-int-panel-hint { font-weight: 400; text-transform: none; letter-spacing: 0; opacity: .7; }
+/* The interest chip row inside the panel */
+.vid-int-panel .an-genres-row { padding: 0; margin-bottom: 4px; flex-wrap: wrap; }
+/* ===== End Videos interest panel ===== */
+
+/* Hot section top switch: Scroll (reels) vs Videos (full-length). Rides as its OWN FULL-WIDTH ROW inside
+   the fixed Hot toolbar (#hsTop is flex-wrap), so it floats over the full-screen reel and hides with the
+   toolbar in immersive mode. */
+#view-hotscroll .hs-top { flex-wrap: wrap; row-gap: 6px; }
+/* Keep the toolbar (search + topics + auto + sort) on ONE row UNDER the full-width switch — the topics
+   strip shrinks + scrolls so nothing wraps to a stray third line (that floating sort icon). */
+#view-hotscroll .hs-top .hs-topics { flex: 1 1 0; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+#view-hotscroll .hs-top .hs-topics::-webkit-scrollbar { display: none; }
+/* Hot Scroll toolbar (phone): Home / Stars / Discover are THREE EQUAL segments that always fit. The strip used to
+   inherit side padding + sideways scrolling, so the lit Home pill was cut in half and Discover ran off the end. */
+html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top { gap: 6px; padding-left: 10px; padding-right: 10px; }
+html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top .hs-topics { height: 40px; box-sizing: border-box; margin: 0; padding: 3px; gap: 2px; overflow: hidden; -webkit-mask-image: none; mask-image: none; }
+html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top .hs-topics .hs-icon-chip { flex: 1 1 0; min-width: 0; height: 32px; min-height: 32px; padding: 0 !important; justify-content: center; }
+html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top .hs-topics .hs-chip-badge { margin-left: 3px; }
+html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top .hs-topics .hs-follow-chip { flex-grow: 1.45; }   /* star + count needs more room than a lone icon */
+@media (max-width: 374px) { html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top :is(.ent-iconbtn, .sf-sortbtn, .ent-selwrap) { width: 36px; height: 36px; } html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top .hs-topics .hs-follow-chip { flex-grow: 1.6; } }   /* narrow phones: keep room for the Stars count */
+/* sort: the shared sort wrapper is a rounded square; in this row it sat as a box behind the round button */
+html:not(.car) body:not(.ds-hot-stage) #view-hotscroll .hs-top .sf-sortbtn { width: 40px; height: 40px; border-radius: 50%; border: 0; background: transparent; box-shadow: none; }
+.hot-switch { flex: 0 0 100%; display: flex; gap: 6px; justify-content: center; margin-bottom: 2px; }
+.hot-seg { flex: 1 1 0; min-width: 0; padding: 7px 8px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18);
+  background: rgba(255,255,255,.08); color: #efeaf5; font-size: 13px; font-weight: 800; letter-spacing: .1px; cursor: pointer; transition: .15s;
+  text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.hot-seg.active { background: linear-gradient(110deg, #ff7a2d, #ff2d6f 55%, #d61f75); color: #fff; border-color: transparent; box-shadow: 0 3px 14px rgba(255,45,111,.4); }
+.hot-seg:active { transform: scale(.96); }
+
+/* Videos hub: Home / Stars segmented switch (peer of Hot Scroll's Home/Following). */
+.vid-modebar { display: flex; gap: 8px; padding: 2px 2px 10px; }
+.vid-mode { flex: 1; max-width: 150px; padding: 9px 14px; border-radius: 999px; border: 1px solid var(--hs-line, rgba(255,255,255,.14));
+  background: var(--hs-raise, rgba(255,255,255,.06)); color: var(--hs-ink-dim, #b9b3c8); font-size: 14px; font-weight: 700; cursor: pointer; transition: .15s; }
+.vid-mode.active { background: linear-gradient(110deg,#ff5fae,#d61f75); color: #fff; border-color: transparent; }
+/* Videos-own interests: removable chips + an intuitive inline add. */
+.vid-int-chip .vic-x { margin-left: 6px; opacity: .55; font-weight: 800; font-size: 14px; }
+.vid-int-chip.active .vic-x { opacity: .9; }
+.vid-int-addwrap { display: inline-flex; align-items: center; }
+.vid-int-input { min-width: 118px; padding: 7px 13px; border-radius: 999px; border: 1px dashed var(--hs-line, rgba(255,255,255,.28)); background: transparent; color: var(--hs-ink, #f3ead8); font: inherit; font-size: 13px; outline: none; }
+.vid-int-input::placeholder { color: var(--hs-ink-dim, #b9ac97); }
+.vid-int-input:focus { border-style: solid; border-color: #ff5fae; }
+
+/* Videos lane (full-length hub): a card resolving its stream dims + locks until the player opens. */
+.sf-cv.vid-loading { opacity: .5; pointer-events: none; }
+.sf-cv.vid-loading .sf-cv-play { animation: vidPulse 1s ease-in-out infinite; }
+@keyframes vidPulse { 0%,100% { opacity: .5; } 50% { opacity: 1; } }
+
+/* save button layered on the reused .sf-cv-frame (the Books side has no save-on-cover) */
+.sfv-cv-save { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border: 0; border-radius: 9px; z-index: 2;
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: #fff;
+  background: rgba(0,0,0,.42); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14);
+  transition: background var(--t-tap) var(--e-standard), color var(--t-tap) var(--e-standard); }
+.sfv-cv-save.on { color: var(--hs-gold-hi); background: rgba(0,0,0,.6); }
+@media (hover: hover) { .sfv-cv-save:hover { background: rgba(0,0,0,.6); } }
+
+/* ===================== EDUCATORS (board panel 4 "Popular Educators" + panel 6) ===================== */
+.sfv-eds { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 2px; }
+.sfv-ed { display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer; width: 100%;
+  padding: 9px; border-radius: 14px; border: 0; color: var(--hs-ink); background: var(--hs-raise);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 24%, transparent), 0 2px 8px rgba(0,0,0,.26);
+  transition: transform var(--t-tap) var(--e-standard), box-shadow var(--t-tap) var(--e-standard); }
+.sfv-ed:active { transform: scale(.985) translateY(-1px); box-shadow: inset 0 0 0 1px var(--hs-gold), 0 3px 10px rgba(0,0,0,.3); }
+@media (hover: hover) { .sfv-ed:hover { box-shadow: inset 0 0 0 1px var(--hs-gold-hi), 0 4px 12px rgba(0,0,0,.3); } }
+.sfv-ed-av { flex: 0 0 auto; width: 46px; height: 46px; border-radius: 12px; overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(140deg, var(--hs-teal-deep), #06211e);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 30%, transparent); }
+/* size app.js eduAvatar() output even when style.css's .edu-av rules are absent (standalone) */
+.sfv-ed-av .edu-av { width: 100%; height: 100%; border-radius: 12px; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+.sfv-ed-av .edu-av-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sfv-ed-av .edu-av-i { font-size: 15px; }
+.sfv-ed-fallback { font-weight: 800; color: #fff; font-size: 15px; }
+.sfv-ed-b { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.sfv-ed-n { font-size: 13.5px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sfv-ed-note { font-size: 11px; color: var(--hs-ink-dim); line-height: 1.25; margin-top: 2px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sfv-ed-go { flex: 0 0 auto; color: var(--hs-gold); opacity: .8; display: flex; }
+
+/* ---- compact CHANNEL grid (the "All" view) — every curated channel in ONE tidy block ----
+   small circular real-avatar tiles + 2-line name; declutters the old full-width row list so the
+   whole famous-channel directory is present without a wall of stacked rows. */
+.sfv-chgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 14px 8px; padding: 4px 2px 2px; }
+.sfv-ch { display: flex; flex-direction: column; align-items: center; gap: 7px; width: 100%; padding: 2px 0;
+  border: 0; background: none; cursor: pointer; color: var(--hs-ink); }
+.sfv-ch-av { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; position: relative;
+  display: flex; align-items: center; justify-content: center;
+  background: linear-gradient(140deg, var(--hs-teal-deep), #06211e);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 30%, transparent), 0 2px 8px rgba(0,0,0,.28);
+  transition: transform var(--t-tap) var(--e-standard), box-shadow var(--t-tap) var(--e-standard); }
+.sfv-ch:active .sfv-ch-av { transform: scale(.94); box-shadow: inset 0 0 0 1px var(--hs-gold), 0 3px 10px rgba(0,0,0,.32); }
+@media (hover: hover) { .sfv-ch:hover .sfv-ch-av { box-shadow: inset 0 0 0 1px var(--hs-gold-hi), 0 4px 12px rgba(0,0,0,.3); } }
+/* size app.js eduAvatar() output as a circle even when style.css's .edu-av rules are absent */
+.sfv-ch-av .edu-av { width: 100%; height: 100%; border-radius: 50%; position: relative; overflow: hidden;
+  display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 800; }
+.sfv-ch-av .edu-av-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.sfv-ch-av .edu-av-i { font-size: 17px; }
+.sfv-ch-n { font-size: 11px; line-height: 1.2; font-weight: 600; text-align: center; width: 100%;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* subject sub-view back link */
+.sfv-subback { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 6px; border: 0; cursor: pointer;
+  background: none; color: var(--hs-gold); font-weight: 700; font-size: 13px; padding: 4px 2px; }
+
+/* skeletons — static (no heat), geometry matches the final card so loading never shifts layout */
+.sfv-skel .sf-cv-frame { background: linear-gradient(180deg, var(--hs-raise), var(--hs-stone)); }
+.sfv-skel-l { height: 11px; border-radius: 4px; background: var(--hs-raise); margin: 7px 2px 0; }
+
+/* retry affordance inside empty/error states */
+.sfv-retry { margin-top: 10px; border: 0; cursor: pointer; border-radius: 10px; padding: 7px 16px; font-weight: 700; font-size: 12.5px;
+  color: var(--hs-bg); background: linear-gradient(180deg, var(--hs-gold-hi), var(--hs-gold-lo)); }
+
+/* ===================== VIDEO DETAIL SHEET (board panel 8) — NOT a player ===================== */
+.sfv-sheet { position: fixed; inset: 0; z-index: 70; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.55); } /* solid scrim — no backdrop-filter (perf rule) */
+.sfv-sheet-card { width: 100%; max-width: 520px; max-height: 92vh; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  position: relative; border-radius: 20px 20px 0 0; padding: 10px 16px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px)));
+  background: var(--hs-bg); color: var(--hs-ink); box-shadow: 0 -10px 40px rgba(0,0,0,.5);
+  animation: sfv-rise var(--t-portal) var(--e-portal) both; }
+@keyframes sfv-rise { from { transform: translateY(16px); opacity: .55; } to { transform: none; opacity: 1; } }
+.sfv-grip { width: 40px; height: 4px; border-radius: 999px; margin: 2px auto 12px;
+  background: color-mix(in srgb, var(--hs-ink) 30%, transparent); }
+.sfv-close { position: absolute; top: 10px; right: 12px; width: 34px; height: 34px; border: 0; border-radius: 50%; cursor: pointer; z-index: 2;
+  display: flex; align-items: center; justify-content: center; color: var(--hs-ink); background: var(--hs-raise);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 24%, transparent); }
+.sfv-sheet-hero { position: relative; aspect-ratio: 16/9; border-radius: 14px; overflow: hidden; margin-bottom: 12px;
+  background: var(--hs-raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 30%, transparent); }
+.sfv-sheet-hero img, .sfv-sheet-hero .sf-tile { width: 100%; height: 100%; object-fit: cover; }
+.sfv-sheet-play { position: absolute; inset: 0; margin: auto; width: 64px; height: 64px; border: 0; border-radius: 50%; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; color: #fff; background: rgba(6,36,31,.5); box-shadow: 0 4px 18px rgba(0,0,0,.5); }
+.sfv-sheet-play svg { width: 58px; height: 58px; }
+.sfv-sheet-title { font-size: 18px; font-weight: 800; line-height: 1.25; margin: 2px 0 3px; }
+.sfv-sheet-sub { font-size: 12.5px; color: var(--hs-ink-dim); margin-bottom: 12px; }
+.sfv-sheet-actions { display: flex; gap: 10px; margin-bottom: 4px; }
+.sfv-btn { flex: 1 1 auto; display: flex; align-items: center; justify-content: center; gap: 7px; height: 44px; border: 0; border-radius: 12px;
+  cursor: pointer; font-weight: 700; font-size: 14px;
+  transition: transform var(--t-tap) var(--e-standard); }
+.sfv-btn:active { transform: scale(.985); }
+.sfv-btn.pri { color: #06241f; background: linear-gradient(135deg, var(--hs-teal), var(--hs-teal-deep)); box-shadow: inset 0 1px 1px rgba(255,255,255,.22), inset 0 -1px 1px rgba(0,0,0,.2); }
+.sfv-btn.sec { color: var(--hs-ink); background: var(--hs-raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 30%, transparent); }
+.sfv-btn.sec.on { color: var(--hs-gold-hi); }
+
+/* lessons rows */
+.sfv-ep { display: flex; gap: 10px; align-items: center; padding: 8px 2px; cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--hs-ink) 8%, transparent); }
+.sfv-ep:active { opacity: .7; }
+.sfv-ep-th { flex: 0 0 auto; width: 92px; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; position: relative; background: var(--hs-raise); }
+.sfv-ep-th img, .sfv-ep-th .sf-tile { width: 100%; height: 100%; object-fit: cover; }
+.sfv-ep-th .sf-cv-play svg { width: 26px; height: 26px; }
+.sfv-ep-b { flex: 1 1 auto; min-width: 0; }
+.sfv-ep-t { font-size: 13px; font-weight: 600; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sfv-ep-ch { font-size: 11px; color: var(--hs-ink-dim); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sfv-sheet-card { animation: sfv-fade 120ms ease both; }
+  @keyframes sfv-fade { from { opacity: 0; } to { opacity: 1; } }
+  .sfv-btn:active, .sfv-ed:active, .sfv-cv-save { transition: none; }
+  .sfv-ch-av { transition: none; }
+  .sfv-ch:active .sfv-ch-av { transform: none; }
+}
+
+/* ---- Hot Videos > Stars lane: followed stars strip + "Add stars" picker ---- */
+.vid-starbar { display: flex; gap: 8px; overflow-x: auto; padding: 0 2px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.vid-starbar::-webkit-scrollbar { display: none; }
+.vid-star-add { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border-radius: 999px; border: 1px dashed var(--accent, #e8be55); background: transparent; color: var(--accent, #e8be55); font-weight: 700; font-size: 13px; cursor: pointer; }
+.vid-star-chip { flex: 0 0 auto; padding: 8px 13px; border-radius: 999px; border: 1px solid var(--hs-line, rgba(255,255,255,.14)); background: var(--bg-elev2, #2c2c2e); color: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.vid-star-chip.on { background: linear-gradient(110deg,#ff5fae,#d61f75); color: #fff; border-color: transparent; }
+.vid-empty-add { margin-top: 14px; display: inline-flex; align-items: center; gap: 6px; }
+#vidStarPicker { z-index: 9100; }
+#vidStarPicker .fm-card { max-height: 86vh; }
+.vsp-sec { margin-top: 6px; }
+.vsp-h { font-size: 12px; font-weight: 700; opacity: .7; text-transform: uppercase; letter-spacing: .04em; margin: 6px 0 8px; }
+.vsp-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.vsp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 6px 6px 6px 12px; border-radius: 999px; background: var(--bg-elev2, #2c2c2e); font-size: 13px; font-weight: 600; }
+.vsp-chip button { border: none; background: transparent; color: inherit; width: 22px; height: 22px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; opacity: .7; cursor: pointer; }
+.vsp-row { display: flex; align-items: center; gap: 12px; padding: 9px 2px; border-bottom: 1px solid var(--border, rgba(255,255,255,.1)); }
+.vsp-av { width: 40px; height: 40px; border-radius: 50%; background: var(--bg-elev2, #2c2c2e); display: inline-flex; align-items: center; justify-content: center; font-weight: 800; flex: 0 0 auto; }
+.vsp-tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.vsp-n { font-weight: 700; font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vsp-n em { font-style: normal; font-size: 10px; font-weight: 800; background: var(--accent, #e8be55); color: #1a1405; border-radius: 99px; padding: 1px 6px; margin-left: 4px; }
+.vsp-tx small { opacity: .65; font-size: 12px; }
+.vsp-btn { flex: 0 0 auto; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--accent, #e8be55); background: transparent; color: var(--accent, #e8be55); font-weight: 700; font-size: 13px; cursor: pointer; }
+.vsp-btn.on { background: var(--accent, #e8be55); color: #1a1405; }
+.vsp-hint { opacity: .65; font-size: 13px; padding: 10px 2px; }

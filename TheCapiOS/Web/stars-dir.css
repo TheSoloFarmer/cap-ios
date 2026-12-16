@@ -1,0 +1,19 @@
+/* Stars directory v2 (WS C): virtualized grid, chips with counts, badges, status line. Tokens only; nothing fixed to a screen edge. */
+.stars-grid.sd-virt { display: block; position: relative; contain: layout; }
+.sd-card { position: absolute; left: 0; top: 0; will-change: transform; contain: layout paint style; }
+.sd-meta { margin-top: 1px; font-size: 11px; color: var(--text-dim); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sd-bs { position: absolute; left: 6px; top: 6px; display: flex; flex-direction: column; gap: 4px; align-items: flex-start; pointer-events: none; }
+.sd-b { padding: 2px 7px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: .02em; line-height: 1.5; color: #fff; background: rgba(0,0,0,.72); }
+.sd-b.pro { background: linear-gradient(135deg, var(--accent-fill, var(--accent)), #c99a2e); color: var(--on-accent-fill, #2a2005); }
+.sd-b.rise { background: linear-gradient(135deg, #ff5db1, #b0246e); }
+.sd-b.fresh { background: linear-gradient(135deg, #2ecc71, #1d8f4e); }
+.sd-status { margin: 0 2px 8px; font-size: 12px; color: var(--text-dim); min-height: 16px; }
+.sd-cats .star-cat { display: inline-flex; align-items: center; gap: 6px; }
+.sd-cats .sd-n { font-size: 10.5px; font-weight: 800; opacity: .7; }
+.stars-grid.sd-skel { display: grid; }
+.sd-empty-btn, .stars-empty .sd-legacy { margin-top: 12px; }
+@media (prefers-reduced-motion: reduce) { .sd-card { transition: none !important; } }
+.sd-card .star-thumb img { opacity: 0; transition: opacity .22s ease; }
+.sd-card .star-thumb img.ld { opacity: 1; }
+/* virtualized cards: no backdrop blur (one blur per card is the main GPU cost on a slow phone) and no entry animation on recycle */
+.stars-grid .sd-card { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--bg-elev); animation: none !important; }

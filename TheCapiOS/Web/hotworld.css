@@ -1,0 +1,154 @@
+/* Hot World landing (hotworld.js). Everything is scoped to #hotLanding.hw, which is set only once the art has loaded.
+   Motion is transform and opacity only. Rest state of every layer == the approved artwork. */
+@font-face { font-family: "HWSerif"; src: url("hw-serif-600.woff2") format("woff2"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "HWSerif"; src: url("hw-serif-400.woff2") format("woff2"); font-weight: 400; font-display: swap; }
+
+#hotLanding.hw.hot-landing { container: hw / size; overflow-x: hidden; overflow-y: auto; padding-left: 0; padding-right: 0;
+  background: radial-gradient(130% 100% at 50% 50%, #260813 50%, #1b070e); scrollbar-width: none; }
+#hotLanding.hw::-webkit-scrollbar { display: none; }
+
+/* the scrolling area starts under the status bar (art must never slide beneath it); the strip above keeps the page colour */
+#hotLanding.hw.hot-landing { top: max(env(safe-area-inset-top,0px), var(--sat,0px)); padding-top: 4px; box-shadow: 0 calc(-1 * max(env(safe-area-inset-top,0px), var(--sat,0px))) 0 #260813; }
+
+/* heading: flame + serif, aligned with the left edge of the grid */
+#hotLanding.hw .hl-head { --gw: min(100cqw, max(640px, calc((100cqh - 100px) * 1.66))); flex: 0 0 auto; display: flex; align-items: center; gap: .5em;
+  width: var(--gw); max-width: 100%; box-sizing: border-box; margin: auto auto 0; padding: 4px 3% 0; font-size: clamp(30px, calc(var(--gw) * .034), 60px); }
+#hotLanding.hw .hl-mark { width: 1.05em; height: 1.05em; flex: 0 0 auto; filter: drop-shadow(0 0 .22em rgba(255,120,20,.65)); animation: hwBreathe 4.4s ease-in-out infinite; }
+#hotLanding.hw .hl-mark svg { width: 100%; height: 100%; display: block; }
+#hotLanding.hw .hl-head h1 { font-family: "HWSerif", Georgia, serif; font-weight: 600; font-size: 1em; line-height: 1.15; letter-spacing: .005em; margin: 0; white-space: nowrap;
+  background: linear-gradient(180deg, #fff3d0 15%, #f7cd84 60%, #e9a95a); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 .3em rgba(255,150,60,.35)) drop-shadow(0 2px 2px rgba(0,0,0,.6)); }
+
+/* grid: the two columns keep the artwork's own proportions */
+#hotLanding.hw .hl-grid { flex: 0 0 auto; display: grid; grid-template-columns: 675fr 770fr; grid-template-rows: none; grid-auto-rows: auto; gap: 0;
+  width: min(100cqw, max(640px, calc((100cqh - 100px) * 1.66))); max-width: 100%; margin: 0 auto auto; align-content: start; justify-content: stretch; min-height: 0; }
+
+#hotLanding.hw .hl-grid > button.hl-card { container-type: inline-size; position: relative; display: block; width: 100%; height: auto; min-width: 0; min-height: 0; aspect-ratio: var(--hw-ar);
+  margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent;
+  transform: translateZ(0); transition: transform .22s ease-out; }
+#hotLanding.hw .hl-grid > button.hl-card::before { display: none; }
+.hw .hl-card .hw-art, .hw .hl-card .hw-art > *, .hw .hw-frame > *, .hw .hw-rim, .hw .hw-ripple-clip { position: absolute; display: block; pointer-events: none; }
+.hw .hl-card .hw-art { inset: 0; transition: transform .22s ease-out; }
+.hw .hl-card .hw-base, .hw .hl-card .hw-glow { left: 0; top: 0; width: 100%; height: 100%; }
+.hw .hl-card .hw-glow { opacity: 0; mix-blend-mode: screen; }
+.hw .hl-card .hw-sp { max-width: none; }
+.hw .hw-frame { overflow: hidden; border-radius: 3.6cqw; }
+
+/* live text: never moves, never inside an animated layer */
+#hotLanding.hw .hl-card > .hl-title, #hotLanding.hw .hl-card > .hl-sub { position: absolute; z-index: 3; transform: translate(-50%, -50%); white-space: nowrap; margin: 0; padding: 0;
+  font-family: "HWSerif", Georgia, serif; line-height: 1; pointer-events: none; }
+#hotLanding.hw .hl-card > .hl-title { font-weight: 600; font-size: max(15px, calc(4000cqw / var(--hw-bw))); color: #ffe7ae; text-shadow: 0 0 .5em rgba(255,160,50,.35), 0 .06em .08em #2a0800; letter-spacing: 0; }
+#hotLanding.hw .hl-card > .hl-sub { font-weight: 400; font-size: max(11px, calc(2150cqw / var(--hw-bw))); color: #f8e3c0; text-shadow: 0 1px 3px #1a0400; }
+
+/* hover / press / focus / activate */
+.hw .hw-rim { z-index: 2; border-radius: 3.6cqw; opacity: 0; transition: opacity .22s ease-out; box-shadow: 0 0 0 .22cqw rgba(255,214,130,.85), 0 0 2.6cqw .4cqw rgba(255,150,60,.55), inset 0 0 2.4cqw rgba(255,190,110,.4); }
+.hw .hw-hentai .hw-rim { box-shadow: 0 0 0 .22cqw rgba(255,170,205,.85), 0 0 2.6cqw .4cqw rgba(255,45,150,.6), inset 0 0 2.4cqw rgba(255,120,190,.4); }
+.hw .hw-manga .hw-rim { box-shadow: 0 0 0 .22cqw rgba(215,185,255,.85), 0 0 2.6cqw .4cqw rgba(150,70,255,.6), inset 0 0 2.4cqw rgba(180,130,255,.4); }
+@media (hover: hover) {
+  #hotLanding.hw .hl-grid > button.hl-card:hover { transform: translateY(-5px); box-shadow: none; z-index: 2; }
+  .hw .hl-card:hover .hw-art { transform: scale(1.02); }
+  .hw .hl-card:hover .hw-rim { opacity: .8; }
+}
+#hotLanding.hw .hl-grid > button.hl-card:active { transform: translateY(-3px) scale(.994); transition-duration: .09s; }
+.hw .hl-card:active .hw-rim, .hw .hl-card.hw-down .hw-rim { opacity: 1; transition-duration: .05s; }
+.hw .hl-card:focus-visible .hw-rim { opacity: 1; }
+.hw .hw-ripple-clip { z-index: 2; overflow: hidden; border-radius: 3.6cqw; }
+.hw .hw-ripple { position: absolute; left: var(--rx, 50%); top: var(--ry, 50%); width: 130cqw; height: 130cqw; margin: -65cqw 0 0 -65cqw; border-radius: 50%; opacity: 0; mix-blend-mode: screen;
+  background: radial-gradient(circle, rgba(255,235,190,.75), rgba(255,160,90,.35) 35%, transparent 65%); }
+.hw .hw-go .hw-ripple { animation: hwRipple .28s ease-out; }
+@keyframes hwRipple { 0% { opacity: .9; transform: scale(.15); } 100% { opacity: 0; transform: scale(1); } }
+
+/* ---------- shared light pieces ---------- */
+.hw .hw-emb { aspect-ratio: 1; translate: -50% -50%; }
+.hw .hw-emb::before { content: ""; position: absolute; inset: -18%; border-radius: 50%; opacity: 0; mix-blend-mode: screen; background: radial-gradient(circle, var(--hw-c) 0, transparent 68%); }
+.hw .hw-scroll { --hw-c: rgba(255,170,40,.85); --hw-m: #ffb347; }
+.hw .hw-videos { --hw-c: rgba(255,215,90,.9); --hw-m: #ffd877; }
+.hw .hw-hentai { --hw-c: rgba(255,60,160,.85); --hw-m: #ff8cc8; }
+.hw .hw-manga { --hw-c: rgba(190,110,255,.85); --hw-m: #c9a2ff; }
+.hw .hl-card .hw-mote { width: .75cqw; height: .75cqw; border-radius: 50%; opacity: 0; background: var(--hw-m); box-shadow: 0 0 1cqw .25cqw var(--hw-m); }
+
+/* Loops are staggered: 5.0 s / 5.8 s / 6.0 s / 6.4 s (handoff section 5). */
+.hw .hw-scroll { --hw-t: 5s; } .hw .hw-videos { --hw-t: 5.8s; } .hw .hw-hentai { --hw-t: 6s; } .hw .hw-manga { --hw-t: 6.4s; }
+.hw .hw-glow, .hw .hw-sp, .hw .hw-ember, .hw .hw-run, .hw .hw-sweep, .hw .hw-emb::before { animation-duration: var(--hw-t); animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.hw .hw-mote { animation: hwMote var(--hw-t) ease-in-out calc(var(--n) * var(--hw-t) / -5.3) infinite; }
+@keyframes hwMote { 0% { opacity: 0; transform: translate(0, 0) scale(.5); } 25% { opacity: .95; } 75% { opacity: .35; } 100% { opacity: 0; transform: translate(1.4cqw, -11cqw) scale(.9); } }
+@keyframes hwBreathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.07); } }
+
+/* Hot Scroll: ember at the foot, flame light climbs the frame, scroll paper ripples, low flicker */
+.hw .hw-g_fire1 { animation-name: hwFire1; } .hw .hw-g_fire2 { animation-name: hwFire2; } .hw .hw-g_fire3 { animation-name: hwFire3; }
+@keyframes hwFire1 { 0%, 100% { opacity: .12; } 14% { opacity: .95; } 42% { opacity: .22; } 62% { opacity: .34; } 70% { opacity: .16; } 78% { opacity: .3; } 88% { opacity: .1; } }
+@keyframes hwFire2 { 0%, 14% { opacity: 0; } 36% { opacity: .85; } 62% { opacity: .15; } 74% { opacity: .26; } 82% { opacity: .1; } 90% { opacity: .2; } 100% { opacity: 0; } }
+@keyframes hwFire3 { 0%, 34% { opacity: 0; } 56% { opacity: .85; } 78% { opacity: .18; } 86% { opacity: .28; } 100% { opacity: 0; } }
+.hw .hw-ember { left: 12%; right: 12%; bottom: -12%; height: 34%; opacity: 0; mix-blend-mode: screen; background: radial-gradient(50% 50% at 50% 50%, rgba(255,150,30,.8), transparent 70%); animation-name: hwEmber; }
+@keyframes hwEmber { 0% { opacity: 0; transform: scale(.4); } 10% { opacity: .9; transform: scale(1); } 34%, 100% { opacity: 0; transform: scale(1.2); } }
+.hw .hw-run { top: 0; width: 9%; height: 100%; opacity: 0; mix-blend-mode: screen; background: radial-gradient(50% 17% at 50% 50%, rgba(255,230,150,.95), rgba(255,110,20,.5) 55%, transparent 75%); animation-name: hwRun; }
+.hw .hw-run-l { left: -3%; } .hw .hw-run-r { right: -3%; animation-delay: .18s; }
+@keyframes hwRun { 0%, 8% { opacity: 0; transform: translateY(55%); } 18% { opacity: 1; } 52% { opacity: .8; } 64%, 100% { opacity: 0; transform: translateY(-55%); } }
+.hw .hw-scroll_l { animation-name: hwScrollL; } .hw .hw-scroll_r { animation-name: hwScrollR; transform-origin: 70% 12%; }
+@keyframes hwScrollL { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(.2%, -2.6%) rotate(-1.3deg); } }
+@keyframes hwScrollR { 0%, 38%, 66%, 100% { transform: none; } 44% { transform: skewX(-1deg) scale(1.012, .988); } 52% { transform: skewX(.8deg) scale(.992, 1.016); } 59% { transform: skewX(-.3deg); } 82% { transform: translateY(-1.8%); } }
+.hw .hw-heart_s { animation-name: hwBeat; }
+@keyframes hwBeat { 0%, 100% { transform: translateY(0) scale(1); } 30% { transform: translateY(-6%) scale(1.09); } 38% { transform: translateY(-6%) scale(1.01); } 46% { transform: translateY(-6%) scale(1.07); } 70% { transform: none; } }
+.hw .hw-scroll .hw-emb::before { animation-name: hwEmbScroll; }
+@keyframes hwEmbScroll { 0%, 100% { opacity: .1; } 14% { opacity: .75; } 50% { opacity: .2; } 70% { opacity: .38; } }
+
+/* Hot Videos: play crystal brightens, gold sweep crosses the card, metallic glint, reel eases round and back */
+.hw .hw-videos .hw-emb::before { animation-name: hwCrystal; inset: 2%; }
+@keyframes hwCrystal { 0%, 100% { opacity: .05; transform: scale(.85); } 32% { opacity: .9; transform: scale(1.05); } 66% { opacity: .16; transform: scale(.92); } }
+.hw .hw-sweep { top: -20%; bottom: -20%; left: 0; width: 22%; opacity: 0; mix-blend-mode: screen; background: linear-gradient(90deg, transparent, rgba(255,214,130,.55) 45%, rgba(255,248,220,.75) 50%, rgba(255,214,130,.55) 55%, transparent); animation-name: hwSweep; }
+@keyframes hwSweep { 0%, 20% { opacity: 0; transform: translateX(-180%) skewX(-18deg); } 24% { opacity: .75; } 46% { opacity: .6; } 52%, 100% { opacity: 0; transform: translateX(560%) skewX(-18deg); } }
+.hw .hw-g_gold { animation-name: hwGlint; }
+@keyframes hwGlint { 0%, 26%, 100% { opacity: .05; } 38% { opacity: 1; } 46% { opacity: .25; } 52% { opacity: .7; } 66% { opacity: .05; } }
+.hw .hw-g_film { animation-name: hwFilm; }
+@keyframes hwFilm { 0%, 100% { opacity: 0; } 55% { opacity: .5; } }
+.hw .hw-reel { animation-name: hwReel; }
+@keyframes hwReel { 0%, 100% { transform: rotate(0); } 50% { transform: rotate(24deg); } }
+
+/* Hentai: runes light one after another round the ring, the heart gem pulses once, nodes drift round it */
+.hw .hw-g_rune1, .hw .hw-g_rune2, .hw .hw-g_rune3, .hw .hw-g_rune4 { animation-name: hwRune; }
+.hw .hw-g_rune2 { animation-delay: calc(var(--hw-t) * .15 - var(--hw-t)); } .hw .hw-g_rune3 { animation-delay: calc(var(--hw-t) * .3 - var(--hw-t)); } .hw .hw-g_rune4 { animation-delay: calc(var(--hw-t) * .45 - var(--hw-t)); }
+@keyframes hwRune { 0% { opacity: 0; } 12% { opacity: 1; } 32%, 100% { opacity: 0; } }
+.hw .hw-hentai .hw-emb::before { animation-name: hwGem; }
+@keyframes hwGem { 0%, 55%, 100% { opacity: .08; transform: scale(.9); } 68% { opacity: .95; transform: scale(1.14); } 84% { opacity: .2; transform: scale(.96); } }
+.hw .hw-orbit { position: absolute; inset: -4%; animation: hwSpin 24s linear infinite; }
+.hw .hw-orbit i { position: absolute; width: 7%; height: 7%; border-radius: 50%; background: #ffd0e8; box-shadow: 0 0 1cqw .25cqw #ff4fa8; }
+.hw .hw-orbit i:nth-child(1) { left: 46.5%; top: 0; } .hw .hw-orbit i:nth-child(2) { left: 87%; top: 70%; } .hw .hw-orbit i:nth-child(3) { left: 6%; top: 70%; }
+@keyframes hwSpin { to { transform: rotate(360deg); } }
+.hw .hw-heart_a { animation-name: hwBeat; } .hw .hw-heart_b { animation-name: hwBeat; animation-delay: calc(var(--hw-t) * -.66); } .hw .hw-heart_c { animation-name: hwBeat; animation-delay: calc(var(--hw-t) * -.33); }
+.hw .hw-paw { animation-name: hwPaw; }
+@keyframes hwPaw { 0%, 100% { transform: none; } 50% { transform: translateY(-5%) rotate(-6deg); } }
+
+/* Manga: pages drift, a leaf of the emblem book turns, violet-gold light crosses the pages */
+.hw .hw-g_ink1, .hw .hw-g_ink2, .hw .hw-g_ink3 { animation-name: hwInk; }
+.hw .hw-g_ink2 { animation-delay: calc(var(--hw-t) * .2 - var(--hw-t)); } .hw .hw-g_ink3 { animation-delay: calc(var(--hw-t) * .4 - var(--hw-t)); }
+@keyframes hwInk { 0% { opacity: 0; } 18% { opacity: .95; } 44%, 100% { opacity: 0; } }
+.hw .hw-page_a, .hw .hw-page_c, .hw .hw-page_e { animation-name: hwPageA; } .hw .hw-page_b, .hw .hw-page_d, .hw .hw-page_f { animation-name: hwPageB; }
+.hw .hw-page_c { animation-delay: calc(var(--hw-t) * -.35); } .hw .hw-page_e { animation-delay: calc(var(--hw-t) * -.7); } .hw .hw-page_d { animation-delay: calc(var(--hw-t) * -.25); } .hw .hw-page_f { animation-delay: calc(var(--hw-t) * -.6); }
+@keyframes hwPageA { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(1%, -4%) rotate(2deg); } }
+@keyframes hwPageB { 0%, 100% { transform: translate(0, 0) rotate(0); } 50% { transform: translate(-1%, -3.2%) rotate(-2deg); } }
+.hw .hl-card .hw-leaf { transform-origin: 4% 62%; animation-name: hwLeaf; }
+@keyframes hwLeaf { 0%, 14% { opacity: 0; transform: perspective(40cqw) rotateY(0); } 15% { opacity: 1; } 40% { opacity: 1; transform: perspective(40cqw) rotateY(-96deg) translateY(-7%); } 56% { opacity: .85; transform: perspective(40cqw) rotateY(-168deg); } 62%, 100% { opacity: 0; transform: perspective(40cqw) rotateY(-172deg); } }
+.hw .hw-manga .hw-emb::before { animation-name: hwEmbBook; }
+@keyframes hwEmbBook { 0%, 100% { opacity: .08; } 36% { opacity: .85; } 68% { opacity: .2; } }
+
+/* pause: out of view, in the background, or covered by an opened section */
+.hw .hl-card.hw-off *, .hw .hl-card.hw-off *::before, .hot-landing.hw-paused *, .hot-landing.hw-paused *::before { animation-play-state: paused !important; }
+
+/* narrow screens: one full-width card per row, same artwork */
+@container hw (max-width: 699px) {
+  .hw .hl-head, #hotLanding.hw .hl-head { width: min(100%, 520px); margin-top: 0; font-size: 31px; padding: 2px 16px 0; }
+  #hotLanding.hw .hl-grid { grid-template-columns: minmax(0, 1fr); width: min(100%, 520px); margin-bottom: auto; }
+  #hotLanding.hw .hl-card > .hl-title { font-size: 5.7cqw; }
+  #hotLanding.hw .hl-card > .hl-sub { font-size: max(11.5px, 3.15cqw); }
+}
+/* touch: tap-down 0.985 with the inner rim lit; fewer particles */
+@media (hover: none) {
+  #hotLanding.hw .hl-grid > button.hl-card:active, #hotLanding.hw .hl-grid > button.hl-card.hw-down { transform: scale(.985); transition-duration: .05s; }
+  .hw .hl-card .hw-mote:nth-of-type(even), .hw .hw-orbit i:nth-child(3) { display: none; }
+}
+/* reduced motion: the still artwork, with only a soft glow on touch / hover */
+@media (prefers-reduced-motion: reduce) {
+  #hotLanding.hw *, #hotLanding.hw *::before { animation: none !important; }
+  .hw .hw-leaf, .hw .hl-card .hw-mote, .hw .hw-orbit, .hw .hw-ripple { display: none; }
+  #hotLanding.hw .hl-grid > button.hl-card, .hw .hl-card .hw-art { transform: none !important; transition: none; }
+}

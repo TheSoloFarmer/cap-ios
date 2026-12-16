@@ -1,0 +1,58 @@
+/* First-run tutorial + tips + help (tutorial.js). z-index 9800: above Cap Link sheets (9290-9700), below the auth gate (10000),
+   PIN scrim (11000) and the update sheet (99980). Class names are all cap-tut* so closeOverlays() never matches them.
+   Animation is opacity/transform only and is switched off for reduced-motion. No emoji; inline SVG only. */
+.cap-tut{position:fixed;inset:0;z-index:9800;pointer-events:none;font-family:inherit}
+.cap-tut[hidden]{display:none}
+.cap-tut .ct-blk{position:fixed;background:rgba(6,6,10,.72);pointer-events:auto;touch-action:none;opacity:0;transition:opacity .22s}
+.cap-tut.on .ct-blk{opacity:1}
+.cap-tut .ct-blk.ct-c{background:transparent}
+.cap-tut .ct-ring{position:fixed;border-radius:14px;pointer-events:none;box-shadow:0 0 0 2px var(--accent-fill,#e8be55),0 0 18px 4px rgba(232,190,85,.55);opacity:0}
+.cap-tut.on .ct-ring{opacity:1}
+.cap-tut .ct-ring::after{content:"";position:absolute;inset:-4px;border-radius:inherit;border:2px solid var(--accent-fill,#e8be55);opacity:.0;animation:ct-pulse 1.8s ease-out infinite}
+@keyframes ct-pulse{0%{transform:scale(.97);opacity:.8}100%{transform:scale(1.08);opacity:0}}
+.cap-tut .ct-pop{position:fixed;left:0;top:0;width:min(92vw,348px);box-sizing:border-box;pointer-events:auto;background:var(--bg-elev,#2c2c2e);color:var(--text,#f5f5f7);
+    border:1px solid rgba(232,190,85,.55);border-radius:16px;padding:14px 14px 10px;box-shadow:0 12px 40px rgba(0,0,0,.55);opacity:0;transition:opacity .22s;max-height:calc(100vh - 24px);overflow:auto}
+.cap-tut.on .ct-pop{opacity:1}
+.ct-pop h3{margin:0 0 4px;font-size:16px;line-height:1.25}
+.ct-pop p{margin:0 0 6px;font-size:13.5px;line-height:1.42;color:var(--text,#f5f5f7)}
+.ct-pop p.ct-dim{color:var(--text-dim,#a1a1a6);font-size:12.5px}
+.ct-pop ul{margin:0 0 6px;padding-left:18px;font-size:13px;line-height:1.4}
+.ct-pop li{margin:2px 0}
+.ct-foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.ct-dots{flex:1;min-width:0;font-size:12px;color:var(--text-dim,#a1a1a6);display:flex;align-items:center;gap:6px}
+.ct-dots i{display:block;height:4px;border-radius:2px;background:rgba(127,127,127,.35);flex:1;max-width:90px;overflow:hidden}
+.ct-dots i b{display:block;height:100%;background:var(--accent-fill,#e8be55)}
+.ct-btn{min-height:44px;min-width:44px;box-sizing:border-box;border:0;border-radius:12px;padding:0 16px;font-size:14px;font-weight:700;cursor:pointer;background:var(--accent-fill,#e8be55);color:var(--on-accent-fill,#241a00)}
+.ct-btn.alt{background:transparent;color:var(--text-dim,#a1a1a6);font-weight:600;padding:0 12px}
+.ct-btn:focus-visible,.ct-q:focus-visible{outline:2px solid var(--text,#fff);outline-offset:2px}
+.ct-hint{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--accent-fill,#e8be55);font-weight:600;margin:2px 0 4px}
+.ct-ill{display:flex;justify-content:center;margin:2px 0 8px;color:var(--accent-fill,#e8be55)}
+/* centred dialogs (welcome, pause, what's new) */
+.cap-tut .ct-pop.ct-mid{left:50%!important;top:50%!important;transform:translate(-50%,-50%)}
+/* non-blocking tip (bottom card) and Help sheet */
+.ct-tip{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--sab,0px)));z-index:9800;width:min(92vw,380px);box-sizing:border-box;
+    background:var(--bg-elev,#2c2c2e);color:var(--text,#f5f5f7);border:1px solid rgba(232,190,85,.55);border-radius:16px;padding:12px 12px 8px;box-shadow:0 10px 34px rgba(0,0,0,.5);opacity:0;transition:opacity .25s}
+.ct-tip.on{opacity:1}
+html.desk-wide .ct-tip,.ct-tip.ct-pc{bottom:24px}
+.ct-tip h4{margin:0 0 3px;font-size:14.5px}
+.ct-tip p{margin:0 0 4px;font-size:13px;line-height:1.4}
+.ct-tipacts{display:flex;justify-content:flex-end;gap:6px}
+.ct-help{position:fixed;inset:0;z-index:9805;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center}
+.ct-help .ct-sheet{width:100%;max-width:560px;max-height:86vh;overflow:auto;box-sizing:border-box;background:var(--bg-elev,#2c2c2e);color:var(--text,#f5f5f7);border-radius:22px 22px 0 0;padding:16px 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--sab,0px)))}
+.ct-sheet h3{margin:0 0 2px;font-size:18px}
+.ct-sheet .ct-sub{margin:0 0 10px;font-size:13px;color:var(--text-dim,#a1a1a6)}
+.ct-row{border-top:1px solid rgba(127,127,127,.25)}
+.ct-row>button.ct-rh{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;background:none;border:0;color:inherit;font-size:14.5px;font-weight:600;text-align:left;cursor:pointer;padding:0 2px}
+.ct-row .ct-rb{padding:0 2px 10px;font-size:13px;line-height:1.45}
+.ct-row .ct-rb[hidden]{display:none}
+.ct-row .ct-rb p{margin:0 0 6px}
+.ct-acts2{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+/* per-tab "?" button */
+.view-head > .ct-q{margin-left:auto;width:36px;height:36px}
+.ct-q{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(127,127,127,.4);background:var(--bg-elev,#2c2c2e);color:var(--text,#f5f5f7);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.ct-setrow .ct-acts2{margin-top:6px}
+@media (prefers-reduced-motion:reduce){.cap-tut .ct-blk,.cap-tut .ct-pop,.ct-tip{transition:none}.cap-tut .ct-ring::after{animation:none}}
+@media (max-height:430px){.cap-tut .ct-pop{width:min(70vw,420px)}.ct-pop p{font-size:12.5px}}
+
+body.cap-tut-on #shareNudge,body.cap-tut-on .un-ban{display:none!important}
+.ct-ill svg{width:120px;height:auto}

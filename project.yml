@@ -1,0 +1,26 @@
+name: TheCapiOS
+options:
+  bundleIdPrefix: app.capdeck
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+targets:
+  TheCapiOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: TheCapiOS/Sources
+    resources:
+      - path: TheCapiOS/Web
+        type: folder
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: app.capdeck.ios
+        INFOPLIST_FILE: TheCapiOS/Info.plist
+        SWIFT_VERSION: "5.0"
+        TARGETED_DEVICE_FAMILY: "1"
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGN_IDENTITY: ""
+        DEVELOPMENT_TEAM: ""

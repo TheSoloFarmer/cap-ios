@@ -1,0 +1,640 @@
+/* =====================================================================================
+   STUDY MODE FUSION — design system.  "Apple decides behavior; Hearthstone inspires feel."
+   Authority: D:\The Cap\Instructions\The_Cap_Study_Mode_Fusion_Developer_Spec.docx + the
+   13-panel board. Art recipes: docs/research/hearthstone-style-2026-10-19.md. Reuse map:
+   docs/research/study-redesign-codemap-2026-10-19.md.
+   All tokens are PREFIXED --hs-* and SCOPED to .sf so they never clobber the app's own
+   --bg/--accent/--text tokens. Materials are flat CSS (gradients + box-shadow + transform +
+   opacity + clip-path only) — NO backdrop-filter, NO big blur, NO infinite grid animation
+   (the app's documented heat sources). Every motion has a prefers-reduced-motion fallback.
+   ===================================================================================== */
+
+/* ---- tokens: DARK (The Cap) ---- */
+/* ALSO on :root so reused .sf-* / .hs-* components (e.g. the Library "Continue" cards) that render
+   OUTSIDE a .sf wrapper still get their tokens instead of undefined → invisible frames. The .sf and
+   per-world blocks below are more specific, so they still override locally. */
+.sf, :root {
+  --hs-bg: #141016; --hs-raise: #1d1720; --hs-stone: #2a2430; --hs-wood: #2e1d14;
+  --hs-ink: #f3ead8; --hs-ink-dim: #b9ac97;
+  --hs-gold: #e8be55; --hs-gold-hi: #f7e3a1; --hs-gold-lo: #9c7325;
+  --hs-teal: #39c9bf; --hs-teal-deep: #1f8d86;
+  --hs-seam: #ff3d9a; --hs-seam-hi: #ffa8d6; --hs-fire: #ffd98a; --hs-bloom: #fff3d0;
+  --e-standard: cubic-bezier(.2,.7,.25,1); --e-portal: cubic-bezier(.22,.75,.2,1); --e-out: cubic-bezier(.3,.7,.3,1);
+  --t-tap: 110ms; --t-focus: 160ms; --t-reveal: 210ms; --t-portal: 320ms; --t-verify: 200ms;
+  --hs-noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='0.5'/></svg>");
+}
+/* ---- tokens: IVORY (White Cap / light) ---- */
+:root[data-theme="light"] .sf, :root[data-theme="light"], body.white-edition .sf, body.white-edition {
+  --hs-bg: #f7efdf; --hs-raise: #fffaf0; --hs-stone: #efe6d3; --hs-wood: #e7d6b8;
+  --hs-ink: #241c10; --hs-ink-dim: #6d6150;
+  --hs-gold: #c79a35; --hs-gold-hi: #efd27e; --hs-gold-lo: #8a6420;
+  --hs-teal: #148f88; --hs-teal-deep: #0e6b66;
+  --hs-seam: #e23d93; --hs-seam-hi: #ff7ac0; --hs-fire: #e9a84e;
+}
+
+.sf { color: var(--hs-ink); padding: 2px 0 30px; -webkit-tap-highlight-color: transparent; }
+.sf *, .sf *::before, .sf *::after { box-sizing: border-box; }
+
+/* ===================== MATERIALS ===================== */
+.hs-gold-rim { border: 1.5px solid var(--hs-gold); border-radius: 14px;
+  background: linear-gradient(180deg, var(--hs-gold-hi) 0%, var(--hs-gold) 42%, var(--hs-gold-lo) 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(0,0,0,.35), 0 1px 2px rgba(0,0,0,.35); }
+.hs-stone { position: relative; border-radius: 16px;
+  background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,.06), transparent 60%),
+    linear-gradient(180deg, color-mix(in srgb, var(--hs-stone) 100%, #fff 6%), var(--hs-stone) 55%, color-mix(in srgb, var(--hs-stone) 100%, #000 14%));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.10), inset 0 -2px 4px rgba(0,0,0,.28); }
+.hs-wood { position: relative; border-radius: 16px;
+  background: repeating-linear-gradient(90deg, rgba(0,0,0,.05) 0 2px, transparent 2px 46px),
+    linear-gradient(180deg, color-mix(in srgb, var(--hs-wood) 100%, #fff 8%), var(--hs-wood) 60%, color-mix(in srgb, var(--hs-wood) 100%, #000 16%));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), inset 0 -2px 5px rgba(0,0,0,.30); }
+.hs-grain::after, .hs-stone::after, .hs-wood::after { content: ""; position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; background-image: var(--hs-noise); opacity: .045; mix-blend-mode: overlay; }
+.hs-engraved { border: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--hs-gold-lo) 15%, var(--hs-gold) 50%, var(--hs-gold-lo) 85%, transparent); box-shadow: 0 1px 0 rgba(255,255,255,.18); }
+
+/* crafted cover tile shell — flat at rest, light only on focus/tap */
+.hs-card { position: relative; border-radius: 14px; background: var(--hs-raise); padding: 3px;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 40%, transparent), 0 1px 3px rgba(0,0,0,.28);
+  transition: box-shadow var(--t-tap) var(--e-standard), transform var(--t-tap) var(--e-standard); cursor: pointer; }
+.hs-card:active { transform: scale(.985) translateY(-1px); box-shadow: inset 0 0 0 1px var(--hs-gold), 0 2px 6px rgba(0,0,0,.30); }
+@media (hover:hover) { .hs-card:hover { box-shadow: inset 0 0 0 1px var(--hs-gold-hi), 0 4px 12px rgba(0,0,0,.3); } }
+
+/* ===================== STUDY HOME (intent split) ===================== */
+.sf-head { display: flex; align-items: center; gap: 10px; margin: 2px 2px 14px; }
+.sf-head-ic { color: var(--hs-gold); display: flex; }
+.sf-head h2 { font-size: 20px; font-weight: 800; margin: 0; letter-spacing: .2px; }
+.sf-head p { margin: 2px 0 0; font-size: 12.5px; color: var(--hs-ink-dim); }
+
+.sf-portals { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+/* the two big "enter a place" cards */
+.sf-portal-card { position: relative; overflow: hidden; border-radius: 20px; padding: 20px 16px 18px; min-height: 230px;
+  display: flex; flex-direction: column; justify-content: flex-end; cursor: pointer; isolation: isolate;
+  border: 2px solid transparent;
+  background: linear-gradient(var(--hs-raise), var(--hs-raise)) padding-box,
+    linear-gradient(160deg, var(--hs-gold-hi), var(--hs-gold) 45%, var(--hs-gold-lo)) border-box;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), 0 6px 20px rgba(0,0,0,.42);
+  transition: transform var(--t-tap) var(--e-standard), box-shadow var(--t-tap) var(--e-standard); }
+.sf-portal-card:active { transform: scale(.985) translateY(-1px); }
+/* warm light pool behind the icon (static, baked — no animation) */
+.sf-portal-card::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit;
+  background: radial-gradient(75% 55% at 50% 22%, color-mix(in srgb, var(--hs-fire) 26%, transparent), transparent 70%); }
+.sf-portal-glyph { position: absolute; top: 18px; left: 0; right: 0; display: flex; justify-content: center; color: var(--hs-gold); filter: drop-shadow(0 2px 6px rgba(0,0,0,.4)); }
+.sf-portal-card.videos .sf-portal-glyph { color: var(--hs-teal); }
+.sf-portal-title { font-size: 19px; font-weight: 800; letter-spacing: .2px; }
+.sf-portal-sub { font-size: 12px; color: var(--hs-ink-dim); margin-top: 4px; line-height: 1.35; }
+.sf-portal-go { margin-top: 12px; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  color: var(--hs-bg); background: linear-gradient(180deg, var(--hs-gold-hi), var(--hs-gold-lo)); box-shadow: 0 2px 6px rgba(0,0,0,.4); }
+.sf-portal-card.videos .sf-portal-go { background: linear-gradient(180deg, var(--hs-teal), var(--hs-teal-deep)); color: #04211e; }
+
+/* "jump back in" strip on the home */
+.sf-continue { margin-top: 20px; }
+
+/* ===================== DISCOVERY (Books / Videos) ===================== */
+.sf-topbar { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+.sf-back { width: 36px; height: 36px; flex: 0 0 auto; border: 0; border-radius: 11px; background: var(--hs-raise); color: var(--hs-ink);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 30%, transparent); }
+.sf-topbar h2 { font-size: 18px; font-weight: 800; margin: 0; }
+
+.sf-search { position: relative; margin-bottom: 12px; }
+.sf-search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); opacity: .5; }
+.sf-search input { width: 100%; height: 44px; padding: 0 14px 0 40px; border-radius: 12px; font-size: 15px; color: var(--hs-ink);
+  background: var(--hs-raise); border: 1px solid color-mix(in srgb, var(--hs-gold) 22%, transparent); outline: none; }
+.sf-search input:focus { border-color: color-mix(in srgb, var(--hs-gold) 55%, transparent); }
+
+/* filter chips (All / Textbooks / Manga / Notes / MCQ …) */
+.sf-chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 6px 1px 8px; }
+.sf-chips::-webkit-scrollbar { display: none; }
+.sf-chip { flex: 0 0 auto; height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; cursor: pointer;
+  color: var(--hs-ink); background: var(--hs-raise); border: 1px solid color-mix(in srgb, var(--hs-gold) 18%, transparent); }
+.sf-chip.on { color: #06241f; background: linear-gradient(135deg, var(--hs-teal), var(--hs-teal-deep)); border-color: transparent;
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.25), inset 0 -1px 1px rgba(0,0,0,.25); }
+
+/* section heads */
+.sf-sechead { display: flex; align-items: center; justify-content: space-between; margin: 18px 2px 10px; }
+.sf-sechead h3 { font-size: 15.5px; font-weight: 800; margin: 0; letter-spacing: .2px; }
+.sf-sechead .sf-more { font-size: 12.5px; color: var(--hs-gold); background: none; border: 0; cursor: pointer; font-weight: 600; }
+
+/* featured shelf (horizontal, larger covers) */
+.sf-shelf { display: flex; gap: 12px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; }
+.sf-shelf::-webkit-scrollbar { display: none; }
+.sf-shelf .sf-cv { flex: 0 0 128px; }
+
+/* movie-library density grid — true 2-up poster grid on phone (matches .mov-grid/.study-grid ~140–150px) */
+.sf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px 12px; padding: 2px; }
+@media (min-width: 420px) { .sf-grid { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); } }
+
+/* a cover card: image-first, title below, compact meta */
+.sf-cv { cursor: pointer; }
+/* PERF: off-screen grid cards skip layout / paint / animation / image-decode while staying in the DOM
+   (virtualization-lite — benchmarks show ~50% rendering-cost cuts, grows with list length). The
+   contain-intrinsic-size placeholder stops a card collapsing to 0 off-screen (which would break the
+   scroll height / infinite-scroll sentinel); the engine remembers the real size after first render.
+   Deliberately NOT applied to .hs-card (Hot Scroll already recycles its DOM + relies on a critical
+   IntersectionObserver that content-visibility would interfere with). */
+.sf-cv, .mov-card, .star-card { content-visibility: auto; contain-intrinsic-size: auto 300px; }
+/* Content management: a corner ✕ quick-remove on ANY library / continue-watching / list card. */
+.has-manage { position: relative; }
+.card-x { position: absolute; top: 5px; right: 5px; z-index: 4; width: 27px; height: 27px; border-radius: 999px;
+  display: flex; align-items: center; justify-content: center; padding: 0; cursor: pointer;
+  background: rgba(12,10,18,.74); color: #fff; border: 1px solid rgba(255,255,255,.28); box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+.card-x:active { transform: scale(.88); }
+/* Undo toast after a removal (non-destructive management). */
+.undo-toast { position: fixed; left: 50%; bottom: calc(80px + max(env(safe-area-inset-bottom,0px), var(--sab,0px))); transform: translate(-50%, 18px); z-index: 5000;
+  display: flex; align-items: center; gap: 14px; padding: 11px 12px 11px 18px; border-radius: 13px; font-size: 13.5px; max-width: 88vw;
+  background: rgba(22,18,30,.96); color: #fff; box-shadow: 0 8px 28px rgba(0,0,0,.55); opacity: 0; transition: opacity .2s ease, transform .2s ease; }
+.undo-toast.show { opacity: 1; transform: translate(-50%, 0); }
+.undo-btn { background: none; border: 0; color: var(--hs-gold, #e3b23c); font-weight: 800; font-size: 13.5px; cursor: pointer; padding: 4px 8px; -webkit-tap-highlight-color: transparent; }
+.sf-cv-frame { position: relative; aspect-ratio: 2/3; border-radius: 12px; overflow: hidden; background: var(--hs-raise);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 34%, transparent), 0 3px 10px rgba(0,0,0,.34);
+  transition: transform var(--t-focus) var(--e-standard), box-shadow var(--t-focus) var(--e-standard); }
+/* §6.1 tap feedback: scale .985 + slight lift + brief gold edge highlight (spec timing table) */
+.sf-cv:active .sf-cv-frame { transform: scale(.985) translateY(-1px);
+  box-shadow: inset 0 0 0 1px var(--hs-gold), 0 2px 8px rgba(0,0,0,.34); }
+.sf-cv-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sf-badge { position: absolute; top: 6px; left: 6px; font-size: 9px; font-weight: 800; letter-spacing: .5px; padding: 3px 6px; border-radius: 6px;
+  color: var(--hs-bg); background: linear-gradient(180deg, var(--hs-gold-hi), var(--hs-gold-lo)); }
+.sf-badge.v { background: linear-gradient(180deg, var(--hs-teal), var(--hs-teal-deep)); color: #04211e; }
+.sf-cv-play { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,.6); }
+.sf-cv-dur { position: absolute; right: 6px; bottom: 6px; font-size: 10px; font-weight: 700; color: #fff; background: rgba(0,0,0,.6); padding: 2px 6px; border-radius: 6px; }
+.sf-cv-name { font-size: 12.5px; font-weight: 600; line-height: 1.25; margin: 7px 2px 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sf-cv-meta { font-size: 11px; color: var(--hs-ink-dim); margin: 2px 2px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* generated cover tile (no image) */
+.sf-tile { width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 11px; }
+.sf-tile-t { font-size: 13px; font-weight: 800; color: #fff; line-height: 1.22; display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; text-shadow: 0 1px 3px rgba(0,0,0,.45); }
+.sf-tile-a { font-size: 10.5px; color: rgba(255,255,255,.82); margin-top: 6px; }
+
+/* illustrated CATEGORY tile (square, crafted frame + crystal facet + engraved label) */
+.sf-cats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; padding: 2px; }
+.cat-tile { position: relative; aspect-ratio: 1/1; border-radius: 14px; overflow: hidden; cursor: pointer;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 44%, transparent), 0 3px 10px rgba(0,0,0,.34);
+  transition: transform var(--t-focus) var(--e-standard); }
+.cat-tile:active { transform: scale(.97); }
+.cat-tile > .sf-tile, .cat-tile > img { width: 100%; height: 100%; object-fit: cover; }
+.cat-tile__facet { position: absolute; top: 0; right: 0; width: 38%; height: 38%; pointer-events: none;
+  clip-path: polygon(100% 0, 0 0, 100% 100%); background: linear-gradient(225deg, color-mix(in srgb, var(--hs-fire) 55%, transparent), transparent 60%); }
+.cat-tile__label { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 4px 8px; border-radius: 8px; font-weight: 700; font-size: 12.5px;
+  color: #fff; background: linear-gradient(0deg, rgba(0,0,0,.6), rgba(0,0,0,.15)); text-shadow: 0 1px 2px rgba(0,0,0,.6);
+  box-shadow: inset 0 1px 1px rgba(0,0,0,.4), inset 0 -1px 0 rgba(255,255,255,.12); }
+
+/* states */
+.sf-load, .sf-empty { padding: 20px 8px; text-align: center; color: var(--hs-ink-dim); font-size: 13px; }
+.sf-empty-big { padding: 46px 16px; }
+.sf-empty-big svg { color: var(--hs-gold); opacity: .5; }
+.sf-empty-big p { margin: 10px 0 0; font-size: 15px; color: var(--hs-ink); }
+.sf-empty-sub { font-size: 12.5px; color: var(--hs-ink-dim); max-width: 260px; margin: 6px auto 0; }
+
+/* ===================== MOTION ===================== */
+/* content reveal — the GROUP, not per-item (spec) */
+.hs-reveal { animation: hs-reveal var(--t-reveal) var(--e-standard) both; }
+@keyframes hs-reveal { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+/* tap ripple — host must bound it (SFAnim.ripple/rippleOn add .hs-ripple-host) */
+.hs-ripple-host { position: relative; overflow: hidden; }
+.hs-ripple { position: absolute; border-radius: 50%; pointer-events: none; width: 12px; height: 12px; margin: -6px 0 0 -6px;
+  background: radial-gradient(circle, color-mix(in srgb, var(--hs-fire) 70%, transparent), transparent 70%); transform: scale(0); opacity: .6;
+  animation: hs-ripple 420ms var(--e-standard) forwards; }
+@keyframes hs-ripple { to { transform: scale(14); opacity: 0; } }
+
+/* verified-download glint — one, rare */
+.is-verified { animation: hs-verify var(--t-verify) var(--e-out) 1 both; }
+@keyframes hs-verify { 0% { box-shadow: inset 0 0 0 1px var(--hs-gold-lo); } 45% { box-shadow: inset 0 0 0 2px var(--hs-gold-hi), 0 0 10px 1px var(--hs-fire); } 100% { box-shadow: inset 0 0 0 1px var(--hs-gold); } }
+
+/* ===================== PORTAL (place-entry) ===================== */
+.hs-portal { position: fixed; z-index: 60; pointer-events: none; overflow: hidden; border-radius: 18px; }
+.hs-portal__rim { position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 2px var(--hs-gold), inset 0 0 14px 2px var(--hs-fire); opacity: 0; animation: hs-rim 120ms var(--e-out) forwards; }
+@keyframes hs-rim { from { opacity: 0; } 60% { opacity: 1; } to { opacity: .9; } }
+.hs-portal__leaf { position: absolute; inset: 0; background: linear-gradient(180deg, var(--hs-stone), color-mix(in srgb, var(--hs-stone) 100%, #000 18%)); box-shadow: inset 0 1px 0 rgba(255,255,255,.12); will-change: transform; }
+.hs-portal__leaf--l { clip-path: inset(0 50% 0 0); animation: hs-leaf-l 300ms var(--e-portal) 90ms both; }
+.hs-portal__leaf--r { clip-path: inset(0 0 0 50%); animation: hs-leaf-r 300ms var(--e-portal) 90ms both; }
+@keyframes hs-leaf-l { from { transform: translateX(0); } to { transform: translateX(-10px); } }
+@keyframes hs-leaf-r { from { transform: translateX(0); } to { transform: translateX(10px); } }
+.hs-portal__seam { position: absolute; top: 0; bottom: 0; left: 50%; width: 2px; transform: translateX(-50%);
+  background: linear-gradient(180deg, transparent, var(--hs-seam-hi), var(--hs-seam), var(--hs-seam-hi), transparent); box-shadow: 0 0 10px 1px var(--hs-seam); opacity: 0; animation: hs-seam 300ms ease-out 90ms both; }
+@keyframes hs-seam { 0% { opacity: 0; width: 2px; } 45% { opacity: 1; width: 10px; } 100% { opacity: .85; width: 16px; } }
+.hs-portal__dest { position: absolute; inset: 0; border-radius: inherit; background: var(--hs-bg); opacity: 0; animation: hs-portal-crossfade 200ms ease-in 150ms forwards; }
+@keyframes hs-portal-crossfade { from { opacity: 0; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hs-reveal { animation: hs-fade 120ms ease both; }
+  @keyframes hs-fade { from { opacity: 0; } to { opacity: 1; } }
+  .hs-portal__leaf, .hs-portal__seam, .hs-portal__rim { animation: none; }
+  .hs-portal__dest { animation: hs-portal-crossfade 120ms ease both; }
+  .is-verified { animation: none; box-shadow: inset 0 0 0 1px var(--hs-gold); }
+  .hs-ripple { display: none; }
+}
+
+/* =====================================================================================
+   POLISH PASS — §6 tap/focus crispness · §7.1 static light-pool · §7.2 one-time sheen ·
+   material + spacing tightening to the board. New rules only (existing classes extended);
+   transform/opacity/clip-path/local-shadow only; will-change promoted on-interaction;
+   every motion has a reduced-motion fallback (see the block at the end of this section).
+   ===================================================================================== */
+
+/* ---- §7.1 static light-pool helper (baked, NO animation) — board panels 1 & 9 glow ---- */
+.hs-lightpool { background:
+  radial-gradient(60% 50% at 50% 0%, color-mix(in srgb, var(--hs-fire) 22%, transparent), transparent 70%),
+  var(--hs-bg); }
+
+/* home portal cards: warmer, board-accurate light pool + grounding base vignette.
+   (overrides the earlier single-stop ::before; ::after stays the hs-grain noise layer) */
+.sf-portal-card::before { background:
+  radial-gradient(70% 48% at 50% 20%, color-mix(in srgb, var(--hs-fire) 34%, transparent), transparent 68%),
+  radial-gradient(130% 72% at 50% 110%, rgba(0,0,0,.36), transparent 60%); }
+.sf-portal-card.videos::before { background:
+  radial-gradient(70% 48% at 50% 20%, color-mix(in srgb, var(--hs-teal) 26%, transparent), transparent 68%),
+  radial-gradient(130% 72% at 50% 110%, rgba(0,0,0,.36), transparent 60%); }
+/* the circular "go" affordance gets a crisper metal edge to read as a minted token */
+.sf-portal-go { box-shadow: inset 0 1px 0 rgba(255,255,255,.5), inset 0 -1px 0 rgba(0,0,0,.3), 0 2px 6px rgba(0,0,0,.4); }
+
+/* ---- §7.2 one-time sheen on freshly-revealed hero cards (NEVER infinite) ----
+   apply to an element whose ::before is free, e.g. a featured .sf-cv-frame. Plays once. */
+.hs-sheen { position: relative; overflow: hidden; }
+.hs-sheen::before { content: ""; position: absolute; top: 0; left: -60%; width: 40%; height: 100%;
+  pointer-events: none; z-index: 2; transform: skewX(-18deg);
+  background: linear-gradient(105deg, transparent, rgba(255,255,255,.28), transparent);
+  animation: hs-sweep 650ms var(--e-out) 1 both; }
+@keyframes hs-sweep { from { left: -60%; } to { left: 130%; } }
+
+/* ---- §6.2 cover/card focus — small elevation + border-luminance + a11y teal ring ---- */
+.hs-card:focus-visible, .hs-card.is-focused {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--hs-gold-hi), 0 6px 16px rgba(0,0,0,.32);
+  outline: 2px solid var(--hs-teal); outline-offset: 2px;
+  transition: transform var(--t-focus) var(--e-standard), box-shadow var(--t-focus) var(--e-standard); }
+.sf-cv:focus-visible { outline: none; }
+.sf-cv:focus-visible .sf-cv-frame, .sf-cv-frame:focus-visible {
+  transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--hs-gold-hi), 0 6px 16px rgba(0,0,0,.34);
+  outline: 2px solid var(--hs-teal); outline-offset: 2px; }
+
+/* category tiles: §6.1 edge highlight on tap + §6.2 focus luminance (board panel 3 crafted tiles) */
+.cat-tile { transition: transform var(--t-focus) var(--e-standard), box-shadow var(--t-focus) var(--e-standard); }
+.cat-tile:active { box-shadow: inset 0 0 0 1px var(--hs-gold), 0 2px 8px rgba(0,0,0,.34); }
+.cat-tile:focus-visible { outline: 2px solid var(--hs-teal); outline-offset: 2px; transform: translateY(-2px);
+  box-shadow: inset 0 0 0 1px var(--hs-gold-hi), 0 6px 16px rgba(0,0,0,.34); }
+/* a touch more light in the crystal facet so it reads as a cut gem, not a flat triangle */
+.cat-tile__facet { background:
+  linear-gradient(225deg, color-mix(in srgb, var(--hs-fire) 62%, transparent), transparent 58%); }
+
+/* §6.2 home intent portal cards are keyboard-focusable (role=button/tabindex) — give them the
+   same teal a11y ring + gold border-luminance + small lift so focus-visible is never dead */
+.sf-portal-card:focus-visible {
+  outline: 2px solid var(--hs-teal); outline-offset: 3px;
+  transform: translateY(-2px);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.3), 0 10px 26px rgba(0,0,0,.46); }
+
+/* selected filter chip: crisper engraved-inset + thin teal edge (board shows a solid teal pill) */
+.sf-chip { transition: transform var(--t-tap) var(--e-standard), border-color var(--t-tap) var(--e-standard), box-shadow var(--t-tap) var(--e-standard); }
+.sf-chip:active { transform: scale(.97); }
+.sf-chip.on { box-shadow: inset 0 1px 1px rgba(255,255,255,.28), inset 0 -1px 2px rgba(0,0,0,.3),
+  0 0 0 1px color-mix(in srgb, var(--hs-teal) 32%, transparent); }
+
+/* section heads: tighten rhythm; quiet gold hover on "See all" (controls stay quiet until needed) */
+.sf-sechead { margin: 20px 2px 11px; }
+.sf-sechead h3 { letter-spacing: .3px; }
+.sf-more { padding: 3px 2px; border-radius: 7px; transition: color var(--t-tap) var(--e-standard); }
+@media (hover:hover) { .sf-more:hover { color: var(--hs-gold-hi); } }
+
+/* ---- §9.5 / a11y: ≥44×44 tap targets on small icon/text controls ----
+   keep each control's VISUAL size; grow only the hit area with a transparent ::before
+   (no layout shift, no paint — the expander is invisible and covers the gap to 44px) */
+.sf-back, .sf-chip, .sf-more, .sf-portal-go { position: relative; }
+.sf-back::before, .sf-chip::before, .sf-more::before, .sf-portal-go::before {
+  content: ""; position: absolute; pointer-events: auto; }
+.sf-back::before { inset: -4px; }            /* 36 + 8  = 44 */
+.sf-portal-go::before { inset: -5px; }        /* 34 + 10 = 44 */
+.sf-chip::before { inset: -5px -2px; }        /* 34 + 10 = 44 tall; row padding leaves room */
+.sf-more::before { inset: -12px -8px; }       /* text button → ≥44 tall + wide hit area */
+
+/* ---- §9.2 will-change discipline: promote ONLY during the interaction ---- */
+.hs-card:active, .cat-tile:active, .sf-portal-card:active, .sf-chip:active { will-change: transform; }
+.sf-cv:active .sf-cv-frame { will-change: transform; }
+
+/* ---- reduced-motion fallback for every motion added above ---- */
+@media (prefers-reduced-motion: reduce) {
+  .hs-sheen::before { animation: none; }
+  .hs-card:active, .cat-tile:active, .sf-portal-card:active, .sf-chip:active, .sf-cv:active .sf-cv-frame { transform: none; }
+  .hs-card:focus-visible, .hs-card.is-focused, .cat-tile:focus-visible,
+  .sf-cv:focus-visible .sf-cv-frame, .sf-cv-frame:focus-visible,
+  .sf-portal-card:focus-visible { transform: none; }
+  .sf-dot { animation: none; }
+}
+
+/* =====================================================================================
+   BOOKS v2 — sort chips, library tabs, ratings, "new book" dot, long-press actions.
+   (owner: sort buttons everywhere, this-year covers, ratings on cards, a real library,
+    Want-to-read, import, and a notification dot when a book lands.)  All tokens reused.
+   ===================================================================================== */
+
+/* sort chips (genre views + My Books) — gold selection to read as "sort/order" */
+.sf-sort { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 1px 1px 10px; }
+.sf-sort::-webkit-scrollbar { display: none; }
+.sf-sortchip { flex: 0 0 auto; height: 32px; padding: 0 13px; border-radius: 999px; font-size: 13px; font-weight: 600;
+  cursor: pointer; color: var(--hs-ink-dim); background: var(--hs-raise);
+  border: 1px solid color-mix(in srgb, var(--hs-ink) 12%, transparent);
+  transition: transform var(--t-tap, 120ms) ease, color .15s, border-color .15s, background .15s; }
+.sf-sortchip:active { transform: scale(.96); }
+.sf-sortchip.on { color: #241b06; border-color: transparent;
+  background: linear-gradient(135deg, var(--hs-gold-hi), var(--hs-gold) 55%, var(--hs-gold-lo));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.3), 0 1px 4px rgba(0,0,0,.25); }
+
+/* Compact Watch-style SORT button in a browse header (search row or topbar). The actual control is the
+   shared .ent-selwrap (↓↑ icon + invisible native <select>); these rules just place it. A search + sort
+   button share one row so the top stays tidy (one control, not a full chip row). */
+.sf-searchrow { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+.sf-searchrow .sf-search { flex: 1 1 auto; margin-bottom: 0; }
+.sf-sortbtn { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 12px;
+  /* App-shell fallbacks so this control also works OUTSIDE a .sf context (Movies / Hot Scroll toolbars),
+     where the --hs-* tokens aren't defined — otherwise the button would render invisible there. */
+  background: var(--hs-raise, var(--bg-elev)); border: 1px solid color-mix(in srgb, var(--hs-ink, var(--text)) 12%, transparent); color: var(--hs-ink-dim, var(--text-dim)); }
+.sf-sortbtn .ent-selicon { color: inherit; }
+.sf-sortbtn:active { transform: scale(.96); }
+/* In a topbar (books genre / library) the button sits at the right, a touch smaller to match the back btn. */
+.sf-topbar .sf-sortbtn, .hh-top .sf-sortbtn { width: 38px; height: 38px; }
+
+/* segmented control (Downloaded / Want to read) */
+.sf-seg { display: flex; gap: 6px; padding: 4px; margin: 2px 2px 10px; border-radius: 12px; background: var(--hs-raise);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-ink) 10%, transparent); }
+.sf-seg-btn { flex: 1; height: 38px; border: 0; border-radius: 9px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+  color: var(--hs-ink-dim); background: transparent; transition: color .15s, background .15s; }
+.sf-seg-btn.on { color: var(--hs-ink); background: color-mix(in srgb, var(--hs-gold) 20%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 45%, transparent); }
+
+/* rating stars on cards (filled portion clipped by width) */
+.sf-rate { display: flex; align-items: center; gap: 5px; margin: 3px 2px 0; }
+.sf-stars { position: relative; display: inline-block; font-size: 11px; line-height: 1; letter-spacing: 1px; }
+.sf-stars-bg { color: color-mix(in srgb, var(--hs-ink) 22%, transparent); }
+.sf-stars-fg { position: absolute; left: 0; top: 0; overflow: hidden; white-space: nowrap; color: var(--hs-gold); }
+.sf-rate-n { font-size: 10.5px; font-weight: 700; color: var(--hs-ink-dim); }
+
+/* "new book in your library" notification dot */
+.sf-portal-card, .sf-mybooks-entry { position: relative; }
+.sf-dot { position: absolute; top: 10px; right: 10px; width: 11px; height: 11px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff6b57, #e23b23);
+  box-shadow: 0 0 0 2px var(--hs-bg), 0 0 8px rgba(226,59,35,.7); animation: sf-dot-pulse 1.6s ease-in-out infinite; }
+@keyframes sf-dot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.2); } }
+
+/* long-press book actions sheet (Read / Remove), lifted above the nav bar */
+.bk-mini-scrim { position: fixed; inset: 0; z-index: 4200; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.5); opacity: 0; transition: opacity .2s ease; -webkit-tap-highlight-color: transparent; }
+.bk-mini-scrim.show { opacity: 1; }
+.bk-mini { width: 100%; max-width: 480px; color: var(--hs-ink); border-radius: 18px; padding: 14px;
+  margin: 0 10px calc(14px + 72px + max(env(safe-area-inset-bottom), var(--sab, 0px)));
+  box-shadow: 0 -8px 30px rgba(0,0,0,.5); border: 1.5px solid color-mix(in srgb, var(--hs-gold) 45%, transparent);
+  transform: translateY(16px); transition: transform .22s cubic-bezier(.22,.75,.2,1); }
+.bk-mini-scrim.show .bk-mini { transform: translateY(0); }
+.bk-mini-t { font-size: 14.5px; font-weight: 800; margin: 2px 4px 10px;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bk-mini-act { width: 100%; display: flex; align-items: center; gap: 12px; height: 50px; padding: 0 14px; border: 0;
+  cursor: pointer; border-radius: 12px; font-size: 14.5px; font-weight: 700; color: var(--hs-ink);
+  background: var(--hs-raise); margin-top: 8px; transition: transform var(--t-tap, 120ms) ease; }
+.bk-mini-act:active { transform: scale(.98); }
+.bk-mini-del { color: #ff7a66; }
+
+/* =====================================================================================
+   18+ MANGA HUB (hot world) — a SEPARATE adult manga vertical, re-skinned magenta so it
+   never visually mixes with the SFW Study books. Reuses .sf-grid/.sf-sort/.sfCard; opens
+   below the SFDetail sheet (z 3900 < 4000) so the detail/reader still layer on top.
+   ===================================================================================== */
+.hh-ov { position: fixed; inset: 0; z-index: 3900; background: var(--hs-bg); color: var(--hs-ink);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; opacity: 0; transition: opacity .24s ease;
+  padding: calc(8px + max(env(safe-area-inset-top,0px), var(--sat,0px))) 16px
+           calc(24px + 72px + max(env(safe-area-inset-bottom,0px), var(--sab,0px)));
+  /* re-skin the reused gold components (sort chips, rims) to the hot world's magenta */
+  --hs-gold:#ff5db1; --hs-gold-hi:#ff9ad2; --hs-gold-lo:#b0246e; }
+.hh-ov.show { opacity: 1; }
+.hh-top { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+.hh-top h2 { font-size: 20px; font-weight: 800; margin: 0; }
+.hh-badge { font-size: 10px; font-weight: 800; letter-spacing: .5px; padding: 4px 9px; border-radius: 999px;
+  color: #2a0518; background: linear-gradient(135deg, #ff9ad2, #ff3d9a 55%, #b0246e); }
+
+/* Unified manga hub: the Normal (SFW) tab re-skins the reused hot (magenta) components BACK to the
+   study gold, so normal manga reads neutral/all-ages while the Hentai tab keeps the magenta skin. */
+.mg-ov.mg-normal { --hs-gold: #e8be55; --hs-gold-hi: #f7e3a1; --hs-gold-lo: #9c7325; }
+/* Normal/Hentai tab switch in the manga hub — reuses .sf-seg; just a touch of breathing room. */
+.mg-tabs { margin-top: 0; margin-bottom: 12px; }
+
+/* Library entry card into the hub (lives in the Library view, outside .sf — colours hardcoded) */
+.hh-entry { display: flex; align-items: center; gap: 12px; margin: 0 0 14px; padding: 14px; border-radius: 14px;
+  cursor: pointer; border: 2px solid transparent; color: #fbe9f2;
+  background: linear-gradient(#241018,#241018) padding-box, linear-gradient(160deg,#ff9ad2,#ff3d9a 45%,#b0246e) border-box;
+  box-shadow: 0 3px 14px rgba(0,0,0,.4); }
+.hh-entry:active { transform: scale(.98); }
+.hh-entry-glyph, .hh-entry-go { color: #ff6bb7; display: flex; flex: 0 0 auto; }
+.hh-entry-tx { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; }
+.hh-entry-t { font-weight: 800; font-size: 15px; }
+.hh-entry-s { font-size: 12px; color: #d9a7c4; }
+
+/* 18+ Hentai Manga — the hot world's flagship adult-manga entry, rebuilt as a BOLD animated hero
+   (not a thin row) so it's impossible to miss. Hot world only; White Cap never renders this.
+   Inline SVG art only — see [[no-emoji-as-icons]]. Animations auto-pause under body.mw-active (PiP). */
+.hh-hero { position: relative; display: block; width: 100%; box-sizing: border-box; min-height: 104px;
+  margin: 2px 0 18px; padding: 18px 16px; border-radius: 20px; cursor: pointer; overflow: hidden;
+  isolation: isolate; border: 1.5px solid rgba(255,138,196,.5);
+  box-shadow: 0 10px 30px rgba(176,36,110,.42), 0 2px 10px rgba(0,0,0,.45); -webkit-tap-highlight-color: transparent; }
+.hh-hero:active { transform: scale(.985); }
+.hh-hero-bg { position: absolute; inset: 0; z-index: -2;
+  background: linear-gradient(115deg, #7a1140 0%, #e01f7a 28%, #ff3d9a 46%, #b0246e 66%, #7a1140 100%);
+  background-size: 240% 240%; animation: hhShift 8s ease-in-out infinite; }
+.hh-hero::after { content: ""; position: absolute; inset: -40%; z-index: -1; pointer-events: none;
+  background: radial-gradient(45% 45% at 28% 30%, rgba(255,130,195,.5), transparent 70%);
+  animation: hhGlow 4s ease-in-out infinite; }
+.hh-hero-sheen { position: absolute; top: -30%; bottom: -30%; width: 40%; left: -60%; z-index: -1;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.34), transparent);
+  transform: skewX(-18deg); animation: hhSheen 5.5s ease-in-out infinite; }
+.hh-hero-art { position: absolute; right: -6px; bottom: -24px; z-index: -1; color: rgba(255,255,255,.14);
+  transform: rotate(-12deg); pointer-events: none; }
+.hh-hero-body { position: relative; display: flex; align-items: center; gap: 13px; }
+.hh-hero-badge { flex: 0 0 auto; font-weight: 900; font-size: 15px; letter-spacing: .5px; color: #3a0d22;
+  background: linear-gradient(180deg,#ffe08a,#f5c23e); padding: 6px 11px; border-radius: 11px; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+.hh-hero-titles { display: flex; flex-direction: column; min-width: 0; }
+.hh-hero-t { font-weight: 900; font-size: 22px; line-height: 1.1; color: #fff; letter-spacing: .2px; text-shadow: 0 2px 10px rgba(90,10,45,.6); }
+.hh-hero-s { margin-top: 3px; font-size: 12.5px; color: #ffd9ec; font-weight: 600; opacity: .95; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.hh-hero-cta { position: relative; margin-top: 14px; display: inline-flex; align-items: center; gap: 4px; font-weight: 800;
+  font-size: 14px; color: #fff; background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.3);
+  padding: 8px 14px; border-radius: 999px; width: fit-content; }
+@keyframes hhShift { 0%,100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+@keyframes hhSheen { 0% { left: -60%; } 60%,100% { left: 150%; } }
+@keyframes hhGlow { 0%,100% { opacity: .4; } 50% { opacity: .85; } }
+/* Hentai ANIME hero — same bold treatment, a cyan/violet skin so it reads distinct from the magenta
+   manga hero. */
+.hh-hero.hh-hero-anime { border-color: rgba(130,180,255,.5); box-shadow: 0 10px 30px rgba(90,70,220,.42), 0 2px 10px rgba(0,0,0,.45); }
+.hh-hero.hh-hero-anime .hh-hero-bg { background: linear-gradient(115deg, #3a1a7a 0%, #7a2ad0 26%, #c13df0 48%, #5a36c8 68%, #1f2a8a 100%); background-size: 240% 240%; }
+.hh-hero.hh-hero-anime::after { background: radial-gradient(45% 45% at 28% 30%, rgba(150,170,255,.5), transparent 70%); }
+/* All-ages Anime — slim neutral (cyan) entry, NOT the magenta adult skin of .hh-entry. */
+.hh-anime-entry { background: linear-gradient(#141a24,#141a24) padding-box, linear-gradient(160deg,#8fd0ff,#4aa0ff 45%,#6a4ad0) border-box; color: #eaf3ff; }
+.hh-anime-entry .hh-entry-glyph, .hh-anime-entry .hh-entry-go { color: #7fc4ff; }
+.hh-anime-entry .hh-entry-s { color: #a7c3dd; }
+/* All-ages Manga — slim neutral (gold) entry, distinct from the cyan Anime entry and the magenta
+   adult skin. Opens the unified Manga hub on its Normal tab. */
+.hh-manga-entry { background: linear-gradient(#20190c,#20190c) padding-box, linear-gradient(160deg,#f7e3a1,#e8be55 45%,#9c7325) border-box; color: #f6ecd4; }
+.hh-manga-entry .hh-entry-glyph, .hh-manga-entry .hh-entry-go { color: #e8be55; }
+.hh-manga-entry .hh-entry-s { color: #d2c194; }
+/* ===== Mascot squad — original animated cartoon characters that hang around a hub button.
+   Pure inline SVG (crisp at any DPI), decorative only (pointer-events:none so taps pass straight
+   through to the button). Staggered pop-in, then continuous idle life: a clumsy cartoon dog sways &
+   leans on the button, a chibi waves, a chibi sits on the edge kicking its legs; everyone blinks.
+   Characters are ORIGINAL (not any studio's IP). Motion is paused under reduced-motion, the low tier,
+   and PiP (body.mw-active) to protect battery/heat. ===== */
+.hh-entry { overflow: visible; position: relative; }   /* anchor + let mascots peek ABOVE the slim entry row */
+.hh-mascots { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: 5; pointer-events: none; }
+.hhm { position: absolute; bottom: -8px; transform-box: fill-box; transform-origin: 50% 100%;
+  filter: drop-shadow(0 3px 5px rgba(0,0,0,.5)); animation: hhmPop .55s cubic-bezier(.18,1.35,.4,1) both; }
+.hhm-goof { right: 8px;  width: 60px; animation-delay: .04s; }
+.hhm-a    { left: 10px;  width: 42px; animation-delay: .20s; }
+.hhm-b    { left: 44%;   width: 40px; animation-delay: .34s; }
+.hhm-goof .hhm-sway { transform-box: fill-box; transform-origin: 50% 100%; animation: hhmSway 3.4s ease-in-out infinite; }
+.hhm-a    .hhm-arm  { transform-box: fill-box; transform-origin: 90% 85%;  animation: hhmWave 1.5s ease-in-out infinite; }
+.hhm-b    .hhm-legs { transform-box: fill-box; transform-origin: 50% 8%;   animation: hhmKick 1.05s ease-in-out infinite; }
+.hhm .hhm-eyes { transform-box: fill-box; transform-origin: 50% 45%; animation: hhmBlink 4.4s infinite; }
+.hhm-b .hhm-eyes { animation-delay: .9s; } .hhm-a .hhm-eyes { animation-delay: 1.7s; }
+@keyframes hhmPop  { 0%{opacity:0; transform:translateY(12px) scale(.35);} 100%{opacity:1; transform:translateY(0) scale(1);} }
+@keyframes hhmSway { 0%,100%{transform:rotate(-4.5deg);} 50%{transform:rotate(4.5deg);} }
+@keyframes hhmWave { 0%,100%{transform:rotate(-10deg);} 50%{transform:rotate(30deg);} }
+@keyframes hhmKick { 0%,100%{transform:rotate(-8deg);} 50%{transform:rotate(8deg);} }
+@keyframes hhmBlink{ 0%,92%,100%{transform:scaleY(1);} 96%{transform:scaleY(.08);} }
+@media (prefers-reduced-motion: reduce) { .hhm, .hhm * { animation: none !important; } }
+body.fx-lite .hhm *, body[data-tier="low"] .hhm *, body.mw-active .hhm * { animation-play-state: paused !important; }
+
+/* 18+ badge on hentai-anime poster cards. */
+.sf-cv-frame .sf-badge.hh-badge { background: linear-gradient(180deg,#ff5fae,#d61f75); color: #fff; font-weight: 900; }
+@media (prefers-reduced-motion: reduce) {
+  .hh-hero-bg, .hh-hero::after, .hh-hero-sheen { animation: none; }
+  .hh-hero-sheen { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) { .hh-ov { transition: opacity .12s ease; } }
+
+/* =====================================================================================
+   ANIME HUB (AniList browse + HiAnime watch) — cyan-accented, reuses .sf-grid/.sf-sort/.sf-cv.
+   ===================================================================================== */
+.an-ov { position: fixed; inset: 0; z-index: 3900; background: var(--hs-bg); color: var(--hs-ink);
+  overflow-y: auto; -webkit-overflow-scrolling: touch; opacity: 0; transition: opacity .24s ease;
+  padding: calc(8px + max(env(safe-area-inset-top,0px), var(--sat,0px))) 16px
+           calc(24px + 72px + max(env(safe-area-inset-bottom,0px), var(--sab,0px)));
+  --hs-gold:#49b6ff; --hs-gold-hi:#8fd4ff; --hs-gold-lo:#1f6fb0; }
+.an-ov.show { opacity: 1; }
+.an-detail { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.6); opacity: 0; transition: opacity .25s ease; -webkit-tap-highlight-color: transparent;
+  --hs-gold:#49b6ff; --hs-gold-hi:#8fd4ff; --hs-gold-lo:#1f6fb0; }
+.an-detail.show { opacity: 1; }
+.an-sheet { position: relative; width: 100%; max-width: 560px; max-height: 92vh; display: flex; flex-direction: column;
+  border-radius: 22px 22px 0 0; color: var(--hs-ink); box-shadow: 0 -10px 40px rgba(0,0,0,.5);
+  border-top: 1.5px solid color-mix(in srgb, #49b6ff 55%, transparent);
+  transform: translateY(102%); transition: transform .28s cubic-bezier(.22,.75,.2,1); }
+.an-detail.show .an-sheet { transform: translateY(0); }
+.an-x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; color: var(--hs-ink); cursor: pointer;
+  background: color-mix(in srgb, var(--hs-ink) 10%, transparent); }
+.an-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 18px 18px calc(24px + 72px + max(env(safe-area-inset-bottom,0px), var(--sab,0px))); }
+.an-hero { display: flex; gap: 14px; }
+.an-cover { width: 108px; flex: 0 0 108px; aspect-ratio: 2/3; object-fit: cover; border-radius: 11px; background: var(--hs-raise); }
+.an-meta h2 { font-size: 18px; font-weight: 800; margin: 2px 0 6px; padding-right: 56px; overflow-wrap: anywhere; }   /* clear of the floating close button */
+.an-sub { font-size: 12.5px; color: var(--hs-ink-dim); margin-bottom: 8px; }
+.an-genres { display: flex; flex-wrap: wrap; gap: 6px; }
+.an-genres span { font-size: 11px; padding: 3px 9px; border-radius: 999px; background: var(--hs-raise); color: var(--hs-ink-dim); }
+.an-desc { font-size: 13px; line-height: 1.5; margin: 14px 0; max-height: 7.5em; overflow: hidden; }
+.an-catrow { display: flex; gap: 8px; margin: 6px 0 14px; }
+.an-cat { height: 34px; padding: 0 18px; border-radius: 999px; font-size: 13px; font-weight: 700; cursor: pointer;
+  color: var(--hs-ink-dim); background: var(--hs-raise); border: 1px solid color-mix(in srgb, var(--hs-ink) 12%, transparent); }
+.an-cat.on { color: #042338; border-color: transparent; background: linear-gradient(135deg, #8fd4ff, #49b6ff 55%, #1f6fb0); }
+.an-sec { font-size: 12px; font-weight: 800; letter-spacing: .5px; color: var(--hs-ink-dim); text-transform: uppercase; margin: 6px 2px 10px; }
+/* Season accordion in the anime detail (one poster → every season). */
+.an-season { border: 1px solid color-mix(in srgb, var(--hs-ink) 10%, transparent); border-radius: 12px; margin-bottom: 10px; overflow: hidden; background: color-mix(in srgb, var(--hs-raise) 60%, transparent); }
+.an-season-head { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 13px 14px; cursor: pointer; background: transparent; border: 0; color: var(--hs-ink); text-align: left; }
+.an-season-head .an-season-t { font-size: 14px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.an-season-head .an-season-meta { flex: 0 0 auto; font-size: 11.5px; color: var(--hs-ink-dim); }
+.an-season-head::after { content: ""; flex: 0 0 auto; width: 9px; height: 9px; border-right: 2px solid var(--hs-ink-dim); border-bottom: 2px solid var(--hs-ink-dim); transform: rotate(45deg); transition: transform .18s; margin-left: 2px; }
+.an-season-head.open::after { transform: rotate(-135deg); }
+.an-season-body { display: none; padding: 2px 12px 12px; }
+.an-season-body.open { display: block; }
+.an-ranges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.an-range { font-size: 12px; padding: 5px 11px; border-radius: 8px; cursor: pointer; color: var(--hs-ink-dim);
+  background: var(--hs-raise); border: 1px solid color-mix(in srgb, var(--hs-ink) 12%, transparent); }
+.an-range.on { color: #042338; border-color: transparent; background: linear-gradient(135deg, #8fd4ff, #49b6ff); }
+.an-eps { display: grid; grid-template-columns: repeat(auto-fill, minmax(48px, 1fr)); gap: 8px; }
+.an-ep { height: 46px; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; color: var(--hs-ink);
+  background: var(--hs-raise); border: 1px solid color-mix(in srgb, var(--hs-ink) 10%, transparent); }
+.an-ep:active { transform: scale(.95); }
+@media (prefers-reduced-motion: reduce) { .an-ov, .an-detail, .an-sheet { transition-duration: .12s; } }
+
+/* ---- Anime hub v2: genres, continue-watching, library, save/resume, infinite scroll ---- */
+.an-genres-row { margin-top: -2px; }
+.an-cont-sec { margin: 2px 0 12px; }
+.an-cont-row { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; padding-bottom: 4px; }
+.an-cont-row::-webkit-scrollbar { display: none; }
+.an-cont-card { flex: 0 0 122px; }
+.an-more { text-align: center; padding: 16px 0 6px; font-size: 13px; color: var(--hs-ink-dim); }
+.an-actions { display: flex; align-items: center; gap: 10px; margin: 6px 0 12px; }
+.an-save { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 16px; border-radius: 999px; cursor: pointer;
+    font-size: 13px; font-weight: 700; color: var(--hs-ink); background: var(--hs-raise);
+    border: 1px solid color-mix(in srgb, var(--hs-ink) 12%, transparent); }
+.an-save.on { color: #ff6b9d; border-color: color-mix(in srgb, #ff6b9d 40%, transparent); }
+.an-save:active { transform: scale(.96); }
+.an-resume { flex: 1; display: flex; justify-content: flex-end; }
+.an-resume-btn { display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 18px; border: 0; border-radius: 999px;
+    cursor: pointer; font-size: 13px; font-weight: 800; color: #042338; background: linear-gradient(135deg, #8fd4ff, #49b6ff 55%, #1f6fb0);
+    flex-shrink: 0; white-space: nowrap; }
+.an-resume-btn:active { transform: scale(.96); }
+.an-ep.watched { color: #042338; background: linear-gradient(135deg, #8fd4ff, #49b6ff); border-color: transparent; }
+.an-ep-badge { background: linear-gradient(135deg, #8fd4ff, #49b6ff) !important; color: #042338 !important; }
+
+/* ===================== TUBE world (in-app YouTube) ===================== */
+.tube-world { --hs-gold: #ff5a4d; --hs-gold-hi: #ff9a8f; --hs-gold-lo: #c0392b; }
+/* Per-world accents must SURVIVE light theme — the :root[data-theme=light] hs-token defaults above would
+   otherwise out-specify the single-class world overrides and collapse every world back to gold. */
+:root[data-theme="light"] .tube-world { --hs-gold: #e0453a; --hs-gold-hi: #f2867c; --hs-gold-lo: #b0362c; }
+:root[data-theme="light"] .an-ov { --hs-gold: #1f7fcf; --hs-gold-hi: #5fa8e0; --hs-gold-lo: #145a9c; }
+:root[data-theme="light"] .hh-ov { --hs-gold: #d61f75; --hs-gold-hi: #ff6fb0; --hs-gold-lo: #9c1557; }
+.tube-tools { padding: 0 16px 8px; flex: 0 0 auto; }
+.tube-searchwrap { display: flex; align-items: center; gap: 9px; height: 44px; padding: 0 13px; border-radius: 13px;
+  background: var(--hs-raise, var(--bg-elev)); border: 1px solid color-mix(in srgb, var(--hs-ink, var(--text)) 14%, transparent); color: var(--hs-ink-dim, var(--text-dim)); }
+.tube-searchinput { flex: 1 1 auto; min-width: 0; background: none; border: none; outline: none; color: var(--hs-ink, var(--text)); font: inherit; font-size: 15px; }
+.tube-chips { display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 10px; scrollbar-width: none; flex: 0 0 auto; }
+.tube-chips::-webkit-scrollbar { display: none; }
+.tube-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 4px 16px calc(24px + 72px + max(env(safe-area-inset-bottom, 0px), var(--sab, 0px))); }
+.wide-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 15px 13px; }
+.sf-cv-frame.wide { aspect-ratio: 16 / 9; }
+.tube-hero { aspect-ratio: 16 / 9; width: 100%; border-radius: 14px; overflow: hidden; }
+.tube-hero .an-cover { width: 100%; height: 100%; object-fit: cover; }
+/* Tube account button */
+.tube-profile { flex: 0 0 auto; height: 36px; display: flex; align-items: center; justify-content: center; cursor: pointer; padding: 0; border: none; overflow: hidden; }
+.tube-profile.tp-avatar { width: 36px; border-radius: 50%; background: var(--hs-raise, var(--bg-elev)); color: var(--hs-ink, var(--text)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-ink, var(--text)) 18%, transparent); }
+.tube-profile.tp-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.tube-profile .tp-dot { font-weight: 800; font-size: 15px; }
+.tube-profile.tp-login { border-radius: 999px; padding: 0 14px; background: var(--hs-gold, var(--accent)); color: #1a0e08; }
+.tube-profile .tp-signin { font-size: 12px; font-weight: 800; white-space: nowrap; }
+/* Tube account: subscription channel chips + the account sheet header */
+.tube-chan-row { align-items: flex-start; }
+.tube-chan { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; background: none; border: none; padding: 0; cursor: pointer; color: var(--hs-ink, var(--text)); }
+.tube-chan img, .tube-chan-ph { width: 60px; height: 60px; border-radius: 50%; object-fit: cover; background: var(--hs-raise, var(--bg-elev)); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-ink, var(--text)) 14%, transparent); }
+.tube-chan-nm { font-size: 11px; line-height: 1.25; text-align: center; max-width: 72px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; color: var(--hs-ink-dim, var(--text-dim)); }
+.tube-acct-hd { display: flex; align-items: center; gap: 12px; margin: 2px 4px 10px; }
+.tube-acct-hd img, .tube-acct-ph { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; flex: 0 0 auto; display: flex; align-items: center; justify-content: center; background: var(--hs-raise, var(--bg-elev)); color: var(--hs-ink, var(--text)); }
+.tube-acct-nm { font-size: 16px; font-weight: 800; }
+.tube-acct-em { font-size: 12px; color: var(--text-dim); margin-top: 1px; }
+/* Tube pull-to-refresh */
+.tube-ptr { height: 0; overflow: hidden; display: flex; align-items: center; justify-content: center; transition: height .16s ease; }
+.tube-ptr-spin { width: 22px; height: 22px; border-radius: 50%; border: 2.5px solid color-mix(in srgb, var(--hs-ink, var(--text)) 22%, transparent); border-top-color: var(--hs-gold, var(--accent)); opacity: .45; }
+.tube-ptr.ready .tube-ptr-spin { opacity: 1; }
+.tube-ptr.spin { height: 44px; }
+.tube-ptr.spin .tube-ptr-spin { opacity: 1; animation: tubeSpin .7s linear infinite; }
+@keyframes tubeSpin { to { transform: rotate(360deg); } }
+.tube-more { text-align: center; padding: 20px 0 30px; font-size: 13px; color: var(--hs-ink-dim, var(--text-dim)); }
+
+/* Anime episode progress states (detail) — watched / current / not-yet-aired + a progress line */
+.an-epprog { font-size: 12px; color: var(--hs-ink-dim); margin: 1px 2px 11px; line-height: 1.55; }
+.an-epprog b { color: var(--hs-ink); font-weight: 750; display: inline-flex; align-items: center; gap: 3px; vertical-align: middle; }
+.an-epprog .an-airing { color: var(--hs-gold); font-weight: 600; }
+.an-ep.watched { color: var(--hs-ink-dim); background: color-mix(in srgb, var(--hs-ink) 9%, transparent); border-color: transparent; opacity: .72; }
+.an-ep.current { color: #1a0e08; background: linear-gradient(135deg, var(--hs-gold-hi), var(--hs-gold)); border-color: transparent; box-shadow: 0 0 0 2px color-mix(in srgb, var(--hs-gold) 45%, transparent); font-weight: 800; }
+.an-ep-unaired { opacity: .35; cursor: not-allowed; text-decoration: line-through; }
+.an-ep-unaired:active { transform: none; }
+
+/* resume/play CTA: soft sheen so the primary action reads as alive (off for reduced motion) */
+.an-resume-btn { position: relative; overflow: hidden; }
+.an-resume-btn::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); animation: anSheen 3.6s ease-in-out infinite; pointer-events: none; }
+@keyframes anSheen { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@media (prefers-reduced-motion: reduce) { .an-resume-btn::after { animation: none; display: none; } }

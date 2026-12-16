@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>The Cap</title>
+    <link rel="icon" type="image/png" href="assets/icon.png">
+    <link rel="stylesheet" href="style.css?v=2">
+    <link rel="stylesheet" href="mobile.css?v=2">
+    <link rel="stylesheet" href="books.css?v=1">
+    <link rel="stylesheet" href="study-fusion.css?v=1">
+    <link rel="stylesheet" href="sf-detail.css?v=1">
+    <link rel="stylesheet" href="sf-videos.css?v=1">
+    <link rel="stylesheet" href="watch-quick.css?v=1">
+    <link rel="stylesheet" href="link.css?v=4">
+    <link rel="stylesheet" href="link-library.css?v=3">
+    <link rel="stylesheet" href="link-front.css?v=2">
+    <link rel="stylesheet" href="share-hub.css?v=1">
+<link rel="stylesheet" href="long-feed.css?v=1">
+<link rel="stylesheet" href="stars-dir.css?v=1">
+<link rel="stylesheet" href="anime-browse.css?v=1">
+<link rel="stylesheet" href="settings-phone.css?v=1">
+<link rel="stylesheet" href="smoothness.css?v=1">
+<link rel="stylesheet" href="hotworld.css?v=1">
+    <style>
+    /* ---- Fluid, satisfying loaders (search / Hot Scroll / Stars / Movies) ---- */
+    @keyframes cap-spin { to { transform: rotate(360deg); } }
+    @keyframes cap-pulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
+    @keyframes cap-pop { 0% { transform:scale(.96); opacity:0; } 100% { transform:scale(1); opacity:1; } }
+    .cap-spinner {
+        width:52px; height:52px; border-radius:50%; flex:0 0 auto;
+        background:conic-gradient(from 0deg, transparent 8%, var(--accent,#e8be55));
+        -webkit-mask:radial-gradient(farthest-side, #0000 calc(100% - 6px), #000 calc(100% - 6px));
+                mask:radial-gradient(farthest-side, #0000 calc(100% - 6px), #000 calc(100% - 6px));
+        animation:cap-spin .9s cubic-bezier(.55,.15,.45,.85) infinite;
+    }
+    .cat-loader {
+        display:flex !important; flex-direction:column; align-items:center; justify-content:center;
+        gap:16px; padding:46px 0 54px; font-size:16px; font-weight:600; letter-spacing:.3px;
+        color:var(--text-dim,#9aa0aa); text-align:center;
+    }
+    .cat-loader[hidden] { display:none !important; }
+    .cat-loader::before {
+        content:""; width:56px; height:56px; border-radius:50%;
+        background:conic-gradient(from 0deg, transparent 8%, var(--accent,#e8be55));
+        -webkit-mask:radial-gradient(farthest-side, #0000 calc(100% - 6px), #000 calc(100% - 6px));
+                mask:radial-gradient(farthest-side, #0000 calc(100% - 6px), #000 calc(100% - 6px));
+        animation:cap-spin .9s cubic-bezier(.55,.15,.45,.85) infinite;
+    }
+    .cat-loader > * { animation:cap-pulse 1.6s ease-in-out infinite; }
+    /* Terminal messages ("No clips found", "Nothing here yet.") reuse .cat-loader but
+       must NOT keep spinning or pulsing — add .no-spin when showing a final message. */
+    .cat-loader.no-spin::before { display:none; }
+    .cat-loader.no-spin > * { animation:none; }
+
+    /* ---- Sign-in gate ---- */
+    .auth-gate {
+        position:fixed; inset:0; z-index:10000;
+        display:flex; align-items:center; justify-content:center;
+        padding:calc(var(--sat,0px) + 20px) 20px calc(var(--sab,0px) + 20px);
+        background:radial-gradient(130% 100% at 50% 0%, #15161b 0%, #0b0b0e 70%);
+        -webkit-tap-highlight-color:transparent;
+    }
+    .auth-gate[hidden] { display:none; }
+    .auth-card {
+        width:100%; max-width:380px; background:rgba(255,255,255,.035);
+        border:1px solid rgba(255,255,255,.08); border-radius:22px;
+        padding:30px 24px 26px; box-shadow:0 30px 80px rgba(0,0,0,.55);
+        animation:cap-pop .32s cubic-bezier(.2,.7,.3,1) both; text-align:center;
+    }
+    .auth-brand { display:flex; align-items:center; justify-content:center; gap:11px; margin-bottom:6px; }
+    .auth-brand img { width:40px; height:40px; object-fit:contain; }
+    .auth-brand span { font-size:22px; font-weight:800; letter-spacing:.3px; color:#f5d478; }
+    .auth-tag { color:#8a8f99; font-size:13px; margin:2px 0 22px; }
+    .auth-input {
+        width:100%; box-sizing:border-box; margin:8px 0; padding:14px 16px;
+        background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.1);
+        border-radius:13px; color:#fff; font-size:16px; outline:none;
+        transition:border-color .18s, box-shadow .18s;
+    }
+    .auth-input:focus { border-color:var(--accent,#e8be55); box-shadow:0 0 0 3px color-mix(in srgb, var(--accent,#e8be55) 25%, transparent); }
+    .auth-btn {
+        width:100%; margin-top:14px; padding:15px; border:none; border-radius:13px;
+        background:linear-gradient(180deg, #f5d478, #e0b84a); color:#1a1300;
+        font-size:16px; font-weight:800; letter-spacing:.3px; cursor:pointer;
+        transition:transform .12s ease, filter .18s ease; -webkit-tap-highlight-color:transparent;
+    }
+    .auth-btn:active { transform:scale(.975); }
+    .auth-btn:disabled { filter:grayscale(.4) brightness(.8); cursor:default; }
+    .auth-switch { margin-top:18px; color:#9aa0aa; font-size:14px; }
+    .auth-switch a { color:var(--accent,#e8be55); font-weight:700; cursor:pointer; }
+    .auth-error {
+        min-height:18px; margin:6px 2px 2px; font-size:13.5px; font-weight:600;
+        color:#ff6b6b; opacity:0; transition:opacity .18s; text-align:left;
+    }
+    .auth-error.show { opacity:1; }
+    .auth-busy { display:flex; flex-direction:column; align-items:center; gap:20px; padding:18px 0 10px; }
+    .auth-busy .msg { color:#c9ccd3; font-size:15.5px; font-weight:600; animation:cap-pulse 1.6s ease-in-out infinite; }
+    .auth-blocked-ico { font-size:40px; margin-bottom:4px; }
+    .auth-blocked-msg { color:#c9ccd3; font-size:15px; line-height:1.5; margin:4px 0 20px; }
+    /* White Cap: the auth gate is otherwise hardcoded dark/gold — give the first screen the clean,
+       light, white-label look so it matches the rest of The White Cap (no dark splash, no gold). */
+    body.white-edition .auth-gate { background:radial-gradient(130% 100% at 50% 0%, #ffffff 0%, #eef0f4 72%); }
+    body.white-edition .auth-card { background:#ffffff; border-color:rgba(0,0,0,.08); box-shadow:0 24px 60px rgba(0,0,0,.14); }
+    body.white-edition .auth-brand span { color:#1d1d1f; }
+    /* The white hat logo is invisible on the white card — use the dark/colored hat here. */
+    body.white-edition .auth-brand img { content:url("assets/hat-256.png"); }
+    body.white-edition .auth-tag,
+    body.white-edition .auth-busy .msg,
+    body.white-edition .auth-blocked-msg { color:#6b7079; }
+    body.white-edition .auth-switch { color:#8a8f99; }
+    body.white-edition .auth-input { background:#f2f2f7; border-color:rgba(0,0,0,.12); color:#1d1d1f; }
+    body.white-edition .auth-btn { background:linear-gradient(180deg,#2f2f31,#1d1d1f); color:#fff; }
+
+    /* ---- In-page "add your free key" prompt action buttons ---- */
+    .stars-tokenhint .kh-actions { display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; }
+    .stars-tokenhint .kh-msg { line-height:1.5; }
+    /* ---- Settings "how to get your key" help block ---- */
+    .key-help { margin:10px 18px 16px; padding:14px 16px; background:rgba(255,255,255,.04);
+        border:1px solid rgba(255,255,255,.07); border-radius:14px; }
+    .key-steps { font-size:13.5px; line-height:1.55; color:var(--text-dim,#9aa0aa); }
+    .key-steps ol { margin:8px 0 0; padding-left:20px; }
+    .key-steps li { margin:3px 0; }
+    .key-help .btn { margin-top:12px; }
+    /* Settings: the static Repair card is a second .settings-body — let it flow after the
+       list instead of taking half the height with its own scrollbar. */
+    #view-settings .settings-body:last-child { flex:0 0 auto; overflow:visible; }
+    /* Detail header info columns: allow shrink so a long unbroken name/title can't overflow. */
+    .star-headinfo, .mov-headinfo { min-width:0; }
+    .star-head h2, .mov-head h2 { overflow-wrap:anywhere; }
+
+    /* ---- Watchlist: Want to watch / Watched buttons + segmented control ---- */
+    .wl-actions { display:flex; gap:10px; margin-top:12px; }
+    .wl-actions .btn { flex:1 1 0; min-width:0; display:flex; align-items:center; justify-content:center;
+        padding:11px 10px; transition:transform .14s cubic-bezier(.3,.7,.3,1), background-color .2s, color .2s, border-color .2s; }
+    .wl-actions .btn:active { transform:scale(.96); }
+    .wl-want.active { background:var(--accent,#e8be55); color:var(--on-accent,#241a00); border-color:var(--accent,#e8be55); }
+    .wl-watched.active { background:#2ec27e; color:#fff; border-color:#2ec27e; }
+    .wl-seg { display:flex; gap:6px; background:rgba(255,255,255,.06); border-radius:12px; padding:4px; margin:4px 16px 14px; }
+    #movFind, #movAuto { width:100%; box-sizing:border-box; }
+
+    /* ---- Scroll affordances: make it obvious what scrolls ---- */
+    /* Slim, visible scrollbar on vertical scroll areas (Settings, lists, grids). */
+    .settings-body, .results, .stars-body, #movBody, .download-list, .strm-scroll, #libList, .mx-body {
+        scrollbar-width: thin; scrollbar-color: rgba(136,136,146,.5) transparent;
+    }
+    .settings-body::-webkit-scrollbar, .results::-webkit-scrollbar, .stars-body::-webkit-scrollbar,
+    #movBody::-webkit-scrollbar, .download-list::-webkit-scrollbar, .strm-scroll::-webkit-scrollbar,
+    #libList::-webkit-scrollbar, .mx-body::-webkit-scrollbar { width: 7px; }
+    .settings-body::-webkit-scrollbar-thumb, .results::-webkit-scrollbar-thumb, .stars-body::-webkit-scrollbar-thumb,
+    #movBody::-webkit-scrollbar-thumb, .download-list::-webkit-scrollbar-thumb, .strm-scroll::-webkit-scrollbar-thumb,
+    #libList::-webkit-scrollbar-thumb, .mx-body::-webkit-scrollbar-thumb {
+        background: rgba(136,136,146,.5); border-radius: 4px;
+    }
+    /* Horizontal chip/tab strips: fade the right edge so it reads as "swipe for more". */
+    .cat-pills, .star-cats, .mov-tabs, .hs-topics {
+        -webkit-mask-image: linear-gradient(to right, #000 86%, transparent);
+                mask-image: linear-gradient(to right, #000 86%, transparent);
+    }
+
+    /* ============================================================
+       LIQUID GLASS — Apple-style translucent material + depth.
+       Heavy blur is used for the few FIXED chrome surfaces (nav, headers,
+       panels, overlays); list cards use translucent fills (no per-item blur)
+       so the video feed + long grids stay fluid. Blur is disabled on low-RAM.
+       ============================================================ */
+    /* DARK GLASS (dark mode) */
+    :root, :root[data-theme="dark"] {
+        --glass-blur: 20px;        /* fixed chrome (nav / headers / panels) */
+        --glass-blur-card: 13px;   /* scrolling list cards */
+        --glass-bg: rgba(28,28,34,0.55);
+        --glass-bg-strong: rgba(28,28,34,0.80);
+        --glass-brd: rgba(255,255,255,0.14);
+        --glass-hi: inset 0 1px 0 rgba(255,255,255,0.16);   /* specular top highlight */
+        --glass-shadow: 0 12px 34px rgba(0,0,0,0.5);
+        --radius-lg: 20px;
+    }
+    /* LIGHT GLASS (light mode) */
+    :root[data-theme="light"] {
+        --glass-bg: rgba(255,255,255,0.55);
+        --glass-bg-strong: rgba(255,255,255,0.82);
+        --glass-brd: rgba(255,255,255,0.7);
+        --glass-hi: inset 0 1px 0 rgba(255,255,255,0.9);
+        --glass-shadow: 0 12px 34px rgba(0,0,0,0.14);
+    }
+    /* Blur RADIUS scales with the device tier — but the frosted glass is ALWAYS present
+       (every theme, every device). Only the radius (and the per-card blur) eases down on
+       low-RAM so scrolling stays smooth; the translucency never goes away. */
+    /* HEAT FIX: blur radius cost scales super-linearly, so a bigger radius on a strong phone just makes
+       it hotter for no real visual gain. Cap it — 'high' no longer exceeds a sensible 14-16px. */
+    body[data-tier="high"] { --glass-blur: 16px; --glass-blur-card: 12px; }
+    body[data-tier="mid"]  { --glass-blur: 14px; --glass-blur-card: 11px; }   /* was falling through to the 20px :root default — the HEAVIEST blur of any tier (the mid-phone lag) */
+    body[data-tier="low"]  { --glass-blur: 12px; }
+
+    /* Ambient colour field BEHIND the UI so glass has something real to refract.
+       Content is made transparent (below) so this shows through. */
+    body::before {
+        content:""; position:fixed; inset:0; z-index:-1; pointer-events:none;
+        background:
+            radial-gradient(120% 85% at 10% -6%, rgba(240,196,92,0.26), transparent 56%),
+            radial-gradient(115% 85% at 118% 6%, rgba(210,160,58,0.20), transparent 54%),
+            radial-gradient(130% 100% at 50% 120%, rgba(150,110,40,0.15), transparent 62%),
+            #0a0a0c;
+    }
+    :root[data-theme="light"] body::before {
+        background:
+            radial-gradient(130% 90% at 12% -8%, rgba(232,190,85,0.20), transparent 55%),
+            radial-gradient(120% 90% at 115% 8%, rgba(201,154,46,0.12), transparent 52%),
+            radial-gradient(130% 100% at 50% 120%, rgba(214,174,90,0.12), transparent 60%),
+            #edeae2;
+    }
+    /* Make containers transparent so the ambient shows (headers/cards keep their glass). */
+    #app, .content, .view, .stars-body, #movBody, #movGridWrap, .mx-body, .settings-body,
+    .results, .hs-topics, .strm-scroll, #libList, .download-list, .mov-grid, .stars-grid {
+        background: transparent !important;
+    }
+
+    /* Frosted chrome (few, fixed → real backdrop blur) */
+    .sidebar, .view-head, .search-header, .auth-card, .preview-panel, .detail-box,
+    .player-box, .ad-player-box, .now-playing, .toast, .wl-seg, .conn-pill {
+        -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+                backdrop-filter: blur(var(--glass-blur)) saturate(180%);
+    }
+    .sidebar {
+        background: var(--glass-bg-strong) !important;
+        border-top: 1px solid var(--glass-brd);
+        box-shadow: var(--glass-hi), 0 -8px 24px rgba(0,0,0,0.28);
+    }
+    .view-head, .search-header {
+        background: linear-gradient(var(--glass-bg), var(--glass-bg)) ;
+        box-shadow: var(--glass-hi);
+    }
+    .now-playing, .toast, .preview-panel, .detail-box, .player-box, .ad-player-box, .auth-card {
+        box-shadow: var(--glass-hi), var(--glass-shadow);
+        border: 1px solid var(--glass-brd);
+    }
+
+    /* Translucent glass for cards/controls (real blur; gated off on low-RAM below) */
+    .result, .star-card, .mov-card, .scene-card, .download-card, .set-group, .set-card,
+    .key-help, .chip, .cat-pill, .star-cat, .mov-tab, .hs-topic, .conn-pill,
+    .chip-bar, .exclude-bar, .magnet-input, select, .auth-input {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-brd);
+        box-shadow: var(--glass-hi);
+        -webkit-backdrop-filter: blur(var(--glass-blur-card)) saturate(160%);
+                backdrop-filter: blur(var(--glass-blur-card)) saturate(160%);
+    }
+    /* NOTE: neutral .btn is deliberately NOT glass — a translucent button on a translucent card has
+       no contrast and the specular highlight reads as a muddy halo ("dev app" look). Buttons use the
+       solid, finished fill from style.css (var(--btn-bg)) so they're unmistakable controls. */
+    .result, .star-card, .mov-card, .set-group, .set-card, .key-help { border-radius: var(--radius-lg); }
+    .btn { border-radius: var(--r-ctrl); }
+    /* keep primary/accent buttons vivid (glass tints would mute the CTA) */
+    .btn.primary, .search-go, .wl-seg-btn.active, .star-cat.active, .mov-tab.active, .cat-pill.active {
+        -webkit-backdrop-filter: none; backdrop-filter: none;
+    }
+
+    /* Heavier, premium motion */
+    /* Sheen sweeps across once, then RESTS fully off-screen until the next cycle — both ends are
+       off the button, so the loop restart is invisible (was: the streak snapped back visibly). */
+    @keyframes cap-sheen { 0% { background-position: -140% 0; } 36% { background-position: 150% 0; } 100% { background-position: 150% 0; } }
+    /* No blur() in entrance motion — per-card backdrop blur is GPU-expensive on phones and
+       reads as a slow "focus-in". Opacity + a small lift is just as premium and feels instant.
+       (.view.active is finalized by cap-view-in below; .result has its own staggered reveal.) */
+    @keyframes cap-glass-in { from { opacity:0; transform: translateY(12px) scale(.985); }
+                              to   { opacity:1; transform:none; } }
+    /* a soft light sheen sweeping across primary buttons */
+    .btn.primary { position: relative; overflow: hidden; }
+    .btn.primary::after {
+        content:""; position:absolute; inset:0; pointer-events:none; border-radius: inherit;
+        background: linear-gradient(110deg, transparent 38%, rgba(255,255,255,0.32) 50%, transparent 62%);
+        background-size: 220% 100%; background-repeat: no-repeat; background-position: -140% 0;
+        animation: cap-sheen 4.8s cubic-bezier(.4,0,.2,1) 1s infinite;
+        mix-blend-mode: screen; opacity:.5;
+    }
+    .btn:active, .nav-item:active, .wl-seg-btn:active, .chip:active { transform: scale(.96); }
+
+    /* LOW-RAM: the FIXED chrome (nav / headers / panels / overlays) stays frosted — it's a
+       handful of surfaces that don't recompute while you scroll, so the blur is cheap and the
+       app still looks like glass. Only the PER-CARD blur on long scrolling lists is dropped
+       (that's the expensive part); those cards keep their TRANSLUCENT fill so the ambient still
+       shows through and they read as glass, just without the live blur. */
+    body[data-tier="low"] .result, body[data-tier="low"] .star-card, body[data-tier="low"] .mov-card,
+    body[data-tier="low"] .scene-card, body[data-tier="low"] .download-card, body[data-tier="low"] .chip,
+    body[data-tier="low"] .cat-pill, body[data-tier="low"] .star-cat, body[data-tier="low"] .mov-tab,
+    body[data-tier="low"] .hs-topic, body[data-tier="low"] select,
+    body[data-tier="low"] .magnet-input, body[data-tier="low"] .auth-input, body[data-tier="low"] .set-group,
+    body[data-tier="low"] .set-card, body[data-tier="low"] .key-help, body[data-tier="low"] .chip-bar,
+    body[data-tier="low"] .exclude-bar {
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+        background: var(--glass-bg);   /* translucent (NOT opaque) → ambient shows through = still glassy */
+    }
+    body[data-tier="low"] .btn.primary::after { animation: none; display: none; }
+    /* fx-lite = MID + LOW phones (e.g. a 4GB Motorola One). Per-CARD backdrop blur across a full grid of
+       Stars/Movies cards is a big chunk of mid-phone lag — drop it (keep the translucent glass fill +
+       the chrome blur + the active nav flame). Also kill the forever-sweeping button sheen. */
+    body.fx-lite .result, body.fx-lite .star-card, body.fx-lite .mov-card, body.fx-lite .scene-card,
+    body.fx-lite .download-card, body.fx-lite .chip, body.fx-lite .cat-pill, body.fx-lite .star-cat,
+    body.fx-lite .mov-tab, body.fx-lite .hs-topic, body.fx-lite select, body.fx-lite .magnet-input,
+    body.fx-lite .auth-input, body.fx-lite .set-group, body.fx-lite .set-card, body.fx-lite .key-help,
+    body.fx-lite .chip-bar, body.fx-lite .exclude-bar {
+        -webkit-backdrop-filter: none !important; backdrop-filter: none !important; background: var(--glass-bg);
+    }
+    body.fx-lite .btn.primary::after { animation: none !important; display: none !important; }
+    body.fx-lite .pd.unlocked .pd-portal, body.fx-lite .pd-seam, body.fx-lite .hs-refresh-act svg { animation: none !important; }
+    /* If the engine can't blur, fall back to near-opaque fills so text stays readable. */
+    @supports not ((backdrop-filter: blur(2px)) or (-webkit-backdrop-filter: blur(2px))) {
+        .sidebar, .view-head, .search-header, .auth-card, .preview-panel, .detail-box, .player-box,
+        .ad-player-box, .now-playing, .toast, .wl-seg, .conn-pill, .result, .star-card, .mov-card,
+        .scene-card, .download-card, .set-group, .set-card, .key-help, .chip, .cat-pill, .star-cat,
+        .mov-tab, .hs-topic, .chip-bar, .exclude-bar, .magnet-input,
+        select, .auth-input { background: var(--glass-bg-strong) !important; }
+    }
+    /* Inner text fields inside glass bars stay fully transparent (no nested "second box"). */
+    .chip-input, .exclude-input {
+        background: transparent !important; border: none !important;
+        box-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
+    }
+    /* Keep ACTIVE pills legible in BOTH themes — the glass / no-backdrop-filter fallback above
+       repaints the base class with a near-opaque theme-colored fill, which made a selected pill
+       go white-on-white (light) or dark-on-dark (dark). Re-assert each active fill last. */
+    .cat-pill.active, .star-cat.active, .mov-tab.active {
+        background: var(--accent) !important; border-color: var(--accent) !important; color: var(--on-accent) !important;
+    }
+    .hs-topic.active { background: linear-gradient(135deg, var(--accent), #c99a2e) !important; color: var(--on-accent) !important; }
+    /* Consistent, legible placeholders in both themes (don't rely on the WebView default). */
+    .chip-input::placeholder, .exclude-input::placeholder, .magnet-input::placeholder, .mx-kw::placeholder { color: var(--text-dim); opacity: 1; }
+    @media (prefers-reduced-motion: reduce) {
+        .view.active, .star-card, .mov-card, .scene-card, .download-card, .result { animation: none; }
+        .btn.primary::after { animation: none; }
+    }
+
+    /* ---- Hot Scroll: one-time animated swipe hints (maximize / minimize) ---- */
+    .hs-swipe-hint { position:fixed; left:0; right:0; z-index:250; display:flex; flex-direction:column;
+        align-items:center; gap:6px; pointer-events:none; opacity:0; transition:opacity .45s ease; }
+    .hs-swipe-hint.up { bottom:calc(74px + max(env(safe-area-inset-bottom,0px), var(--sab,0px))); }
+    .hs-swipe-hint.down { top:calc(var(--sat,0px) + 70px); }
+    .hs-swipe-hint.show { opacity:1; }
+    .hs-swipe-arrow { font-size:46px; line-height:1; color:#fff; text-shadow:0 2px 12px rgba(0,0,0,.7); animation:hs-bob 1.1s ease-in-out infinite; }
+    .hs-swipe-hint.down .hs-swipe-arrow { animation:hs-bob-down 1.1s ease-in-out infinite; }
+    .hs-swipe-text { color:#fff; font-weight:700; font-size:14px; padding:7px 15px; border-radius:20px;
+        background:rgba(0,0,0,.5); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); box-shadow:0 2px 12px rgba(0,0,0,.4); }
+    @keyframes hs-bob { 0%,100%{ transform:translateY(8px); opacity:.55 } 50%{ transform:translateY(-10px); opacity:1 } }
+    @keyframes hs-bob-down { 0%,100%{ transform:translateY(-8px); opacity:.55 } 50%{ transform:translateY(10px); opacity:1 } }
+    /* Pulse the ⛶ full-screen button so it's an obvious tap target while hints show. */
+    .hs-fs.pulse { animation:hs-fs-pulse 1.3s ease-in-out 2; }
+    @keyframes hs-fs-pulse {
+        0%,100%{ transform:scale(1); box-shadow:0 0 0 0 rgba(232,190,85,.0) }
+        50%{ transform:scale(1.18); box-shadow:0 0 0 10px rgba(232,190,85,.30) }
+    }
+    /* Feed dips slightly while maximizing/minimizing so the transition reads as deliberate. */
+    body.hs-resizing #hsFeed { transition:opacity .18s ease; opacity:.82; }
+
+    /* ---- Two-Worlds: Education mode SWAPS the Study tab into the Scroll/Stars slot ---- */
+    /* Study is hidden in the Adult world; Hot Scroll + Stars are hidden in the Education world. */
+    .nav-item[data-view="study"] { display:none !important; }
+    body.adult-hidden .nav-item[data-view="hotscroll"],
+    body.adult-hidden .nav-item[data-view="stars"] { display:none !important; }
+    body.adult-hidden .nav-item[data-view="study"] { display:flex !important; }
+    /* Mode-switch flourish: when the Hot World is unlocked/sealed, the swapped nav slot
+       (Study <-> Hot Scroll/Stars) announces the change — a gold light sweep across the bar + the
+       now-visible slot pops in with a glow, so the user clearly SEES the mode has changed. */
+    .nav-items { position:relative; }
+    .nav-items.nav-switch::after { content:""; position:absolute; inset:0; pointer-events:none; z-index:30;
+        background:linear-gradient(100deg, transparent 38%, rgba(255,214,130,.32) 50%, transparent 62%);
+        animation:navSweep .72s ease-out forwards; }
+    @keyframes navSweep { 0% { transform:translateX(-70%); opacity:0; } 18% { opacity:1; } 100% { transform:translateX(70%); opacity:0; } }
+    .nav-items.nav-switch .nav-item[data-view="hotscroll"],
+    .nav-items.nav-switch .nav-item[data-view="stars"],
+    .nav-items.nav-switch .nav-item[data-view="study"] { animation:navSwapIn .6s cubic-bezier(.2,.8,.25,1) .08s backwards; }
+    .nav-items.nav-switch .nav-item[data-view="stars"] { animation-delay:.18s; }
+    @keyframes navSwapIn { 0% { transform:translateY(9px) scale(.7); opacity:0; } 56% { transform:translateY(0) scale(1.14); opacity:1; } 100% { transform:translateY(0) scale(1); opacity:1; } }
+    .nav-items.nav-switch .nav-item[data-view="hotscroll"] svg,
+    .nav-items.nav-switch .nav-item[data-view="stars"] svg,
+    .nav-items.nav-switch .nav-item[data-view="study"] svg { animation:navSwapGlow .95s ease-out .08s; }
+    @keyframes navSwapGlow { 0%,100% { filter:drop-shadow(0 0 0 rgba(232,190,85,0)); } 45% { filter:drop-shadow(0 0 11px rgba(232,190,85,.95)); } }
+    @media (prefers-reduced-motion: reduce) { .nav-items.nav-switch::after, .nav-items.nav-switch .nav-item svg, .nav-items.nav-switch .nav-item { animation:none !important; } }
+    .pin-scrim { position:fixed; inset:0; z-index:11000; display:flex; align-items:center; justify-content:center;
+        background:rgba(0,0,0,.5); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); }
+    /* QC2: Android 15 edge-to-edge does not resize the page for the soft keyboard, so a centred PIN box left its OK button behind it. On phone widths the box sits near the top (below the status bar) instead. */
+    @media (max-width: 700px) { .pin-scrim { align-items:flex-start; padding-top:calc(max(var(--sat,0px),env(safe-area-inset-top,0px)) + 72px); } }
+    .pin-box { width:min(320px,86vw); background:var(--glass-bg-strong); border:1px solid var(--glass-brd);
+        box-shadow:var(--glass-hi), var(--glass-shadow); border-radius:18px; padding:22px; text-align:center;
+        -webkit-backdrop-filter:blur(var(--glass-blur)) saturate(180%); backdrop-filter:blur(var(--glass-blur)) saturate(180%);
+        animation:cap-pop .3s cubic-bezier(.2,.7,.3,1) both; }
+    .pin-title { font-weight:700; font-size:16px; margin-bottom:14px; color:var(--text); }
+    .pin-input { width:100%; box-sizing:border-box; text-align:center; letter-spacing:10px; font-size:28px;
+        padding:12px; border-radius:12px; border:1px solid var(--glass-brd); background:rgba(0,0,0,.25); color:var(--text); outline:none; }
+    .pin-actions { display:flex; gap:10px; margin-top:16px; }
+    .pin-actions .btn { flex:1; }
+    .wl-seg-btn { flex:1; padding:11px 8px; min-height:44px; border:none; background:transparent; color:var(--text-dim,#9aa0aa);
+        border-radius:9px; font-weight:600; font-size:14px; cursor:pointer;
+        transition:background-color .2s ease, color .2s ease, transform .14s cubic-bezier(.3,.7,.3,1); }
+    .wl-seg-btn.active { background:var(--accent,#e8be55); color:var(--on-accent,#241a00); }
+    .wl-seg-btn:active { transform:scale(.97); }
+
+    /* ---- App-wide premium polish: bigger, fluid, satisfying motion ---- */
+    @keyframes cap-view-in { from { opacity:0; transform:translateY(10px); } to { opacity:1; transform:none; } }
+    @keyframes cap-card-in { from { opacity:0; } to { opacity:1; } }
+    /* View switches ease in */
+    /* (no per-switch animation here: it replayed a fade+slide on EVERY screen change = the jitter. First reveal only, in style.css.) */
+    /* Performer / movie / scene / download cards rise in (.result already animates in style.css) */
+    .star-card, .mov-card, .scene-card, .download-card {
+        animation:cap-card-in .2s ease-out both;
+    }
+    /* ONE tactile press language for EVERY interactive control, app-wide — was 7 different scale
+       values (.90–.97) across screens and .cat-pill had none. One scale (--press), one easing. */
+    .btn, .nav-item, .star-card, .mov-card, .scene-card, .download-card, .result,
+    .chip, .cat-pill, .mx-pill, .mx-kwchip, .star-cat, .star-tag, .mov-tab,
+    .ent-seg-btn, .ent-plat, .ent-iconbtn, .hs-topic, .op-toggle, .icon-btn,
+    .mx-plus, .wl-seg-btn, .search-go, .ep-find, .mx-watch-x {
+        transition: transform .14s var(--ease), background-color .2s ease,
+                    box-shadow .2s ease, border-color .2s ease, color .2s ease, opacity .2s ease;
+    }
+    .btn:active, .nav-item:active, .star-card:active, .mov-card:active, .scene-card:active,
+    .download-card:active, .result:active, .chip:active, .cat-pill:active, .mx-pill:active,
+    .mx-kwchip:active, .star-cat:active, .star-tag:active, .mov-tab:active, .ent-seg-btn:active,
+    .ent-plat:active, .ent-iconbtn:active, .hs-topic:active, .op-toggle:active, .icon-btn:active,
+    .mx-plus:active, .wl-seg-btn:active, .search-go:active, .ep-find:active, .mx-watch-x:active {
+        transform: scale(var(--press));
+    }
+    /* Nav active indicator glides */
+    .nav-item { position:relative; }
+    /* Preview / player panels slide + fade */
+    .preview-panel, .detail-box, .ad-player-box, .player-box { transition:transform .32s cubic-bezier(.2,.7,.3,1), opacity .28s ease; }
+    .toast { transition:transform .3s cubic-bezier(.2,.7,.3,1), opacity .3s ease; }
+    /* Smooth momentum scrolling everywhere */
+    .results, .stars-body, #movBody, .hs-scroll, .download-list, .strm-scroll, .settings-body {
+        scroll-behavior:smooth; -webkit-overflow-scrolling:touch;
+    }
+    /* Honour users who prefer less motion */
+    @media (prefers-reduced-motion: reduce) {
+        .view.active, .result-card, .star-card, .mov-card, .scene-card, .download-card, .hs-card, .auth-card { animation:none; }
+        .cap-spinner, .cat-loader::before { animation-duration:1.4s; }
+    }
+    </style>
+<link rel="stylesheet" href="tutorial.css?v=1">
+</head>
+<body>
+<div id="app">
+    <!-- Sidebar -->
+    <nav class="sidebar">
+        <div class="brand">
+            <div class="brand-mark"><img src="assets/hat-white.png" alt="The Cap"></div>
+            <div class="brand-text">
+                <span class="brand-name">The Cap</span>
+                
+            </div>
+        </div>
+        <div class="nav-items">
+            <button class="nav-item active" data-view="search">
+                <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                <span data-i18n="search">Search</span>
+            </button>
+            <button class="nav-item nav-secondary" data-view="matrix">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M17.5 14v7M14 17.5h7"/></svg>
+                <span data-i18n="auto">Auto</span>
+            </button>
+            <button class="nav-item" data-view="hotscroll">
+                <span class="flame-wrap">
+                    <span class="flame-glow" aria-hidden="true"></span>
+                    <svg class="flame-ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="flameGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#ff3b0a"/><stop offset=".45" stop-color="#ff9420"/><stop offset="1" stop-color="#ffd84a"/>
+                            </linearGradient>
+                            <linearGradient id="flameCoreGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#ffab1e"/><stop offset=".6" stop-color="#ffe066"/><stop offset="1" stop-color="#fff6cf"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="flame-outer" d="M13.5 0.67s.74 2.65.74 4.8c0 2.06-1.35 3.73-3.41 3.73-2.07 0-3.63-1.67-3.63-3.73l.03-.36C5.21 7.51 4 10.62 4 14c0 4.42 3.58 8 8 8s8-3.58 8-8C20 8.61 17.41 3.8 13.5 .67z"/>
+                        <path class="flame-inner" d="M12 9.6c1.74 1.3 2.72 2.96 2.72 4.82A2.86 2.86 0 0 1 12 17.5a2.86 2.86 0 0 1-2.72-3.08C9.28 12.56 10.26 10.9 12 9.6z"/>
+                    </svg>
+                </span>
+                <span data-i18n="hot_tab">Hot</span>
+            </button>
+            <button class="nav-item nav-sscroll nav-secondary" data-view="studyscroll">
+                <span class="sscroll-wrap">
+                    <span class="sscroll-glow" aria-hidden="true"></span>
+                    <svg class="sscroll-ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="ssGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#1f8f7e"/><stop offset=".5" stop-color="#3fd6bf"/><stop offset="1" stop-color="#aef8ea"/>
+                            </linearGradient>
+                            <linearGradient id="ssCoreGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#5fe0cc"/><stop offset="1" stop-color="#eafff9"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="ss-pg ss-pg-l" d="M12 6.2C9.4 4.5 6.4 4.1 3.6 4.65V17.1c2.8-.55 5.8-.15 8.4 1.35z"/>
+                        <path class="ss-pg ss-pg-r" d="M12 6.2c2.6-1.7 5.6-2.1 8.4-1.55V17.1c-2.8-.55-5.8-.15-8.4 1.35z"/>
+                        <path class="ss-shine" d="M12 6.2v12.25"/>
+                        <circle class="ss-spark" cx="12" cy="3.4" r="1.15"/>
+                    </svg>
+                </span>
+                <span data-i18n="scroll">Scroll</span>
+            </button>
+            <button class="nav-item nav-study" data-view="study">
+                <span class="study-wrap">
+                    <span class="study-glow" aria-hidden="true"></span>
+                    <svg class="study-ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="studyGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#1f8f7e"/><stop offset=".5" stop-color="#3fd6bf"/><stop offset="1" stop-color="#aef8ea"/>
+                            </linearGradient>
+                            <linearGradient id="studyCoreGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#5fe0cc"/><stop offset="1" stop-color="#eafff9"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="study-book" d="M12 5.4C9.7 4.1 6.6 3.7 3.8 4.25v13.1c2.8-.55 5.9-.15 8.2 1.2 2.3-1.35 5.4-1.75 8.2-1.2V4.25C17.4 3.7 14.3 4.1 12 5.4z"/>
+                        <path class="study-pages" d="M12 5.4v13.15"/>
+                        <path class="study-spark" d="M12 0.4l.66 1.72 1.84.2-1.37 1.24.39 1.8L12 5.6l-1.52.96.39-1.8L9.5 2.32l1.84-.2z"/>
+                    </svg>
+                </span>
+                <span data-i18n="study">Study</span>
+            </button>
+            <button class="nav-item nav-stars" data-view="stars">
+                <svg viewBox="0 0 24 24"><path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.2l1-5.8-4.3-4.1 5.9-.9z"/></svg>
+                <span data-i18n="stars">Stars</span>
+            </button>
+            <button class="nav-item" data-view="movies">
+                <svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><path d="M9 8h6M9 12h5M9 16h6" stroke-linecap="round"/></svg>
+                <span data-i18n="watch">Watch</span>
+            </button>
+            <button class="nav-item" data-view="tube">
+                <svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="4"/><path d="M10 9.2v5.6l5-2.8z" fill="currentColor" stroke="none"/></svg>
+                <span data-i18n="tube">Tube</span>
+            </button>
+            <button class="nav-item nav-secondary" data-view="downloads">
+                <svg viewBox="0 0 24 24"><line x1="12" y1="3" x2="12" y2="15"/><polyline points="7,10 12,15 17,10"/><line x1="4" y1="20" x2="20" y2="20"/></svg>
+                <span data-i18n="status">Status</span>
+                <span class="nav-badge" id="dlBadge" hidden>0</span>
+            </button>
+            <button class="nav-item" data-view="library">
+                <svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+                <span data-i18n="library">Library</span>
+                <span class="nav-badge" id="dlBadgeLib" hidden>0</span>
+            </button>
+            <button class="nav-item nav-tavern nav-endicon" data-view="tavern">
+                <span class="tankard-wrap">
+                    <svg class="tankard-ic" viewBox="0 0 24 24" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="tankardGrad" x1="0" y1="1" x2="0" y2="0">
+                                <stop offset="0" stop-color="#b8860b"/><stop offset=".55" stop-color="#e8be55"/><stop offset="1" stop-color="#ffe9a8"/>
+                            </linearGradient>
+                        </defs>
+                        <path class="tk-handle" d="M15.4 9.8h1.9A2.7 2.7 0 0 1 20 12.5v1.7a2.7 2.7 0 0 1-2.7 2.7h-1.9"/>
+                        <path class="tk-body" d="M5.4 9h10v8.6A2.2 2.2 0 0 1 13.2 19.8H7.6A2.2 2.2 0 0 1 5.4 17.6Z"/>
+                        <path class="tk-foam" d="M5.1 9.2c-.5-1.7.8-3.1 2.3-2.9.2-1.5 1.7-2.3 3-1.6.6-1.2 2.3-1.4 3.1-.2 1.4-.6 2.9.3 2.9 1.9 1.4 0 2.1 1.3 1.5 2.8Z"/>
+                        <path class="tk-shine" d="M8 11.4v4.2M11 11.4v4.2"/>
+                    </svg>
+                </span>
+                <span data-i18n="tavern">Tavern</span>
+            </button>
+            <button class="nav-item nav-studygroup nav-endicon" data-view="tavern">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.4C9.7 4.1 6.6 3.7 3.8 4.25v12.5c2.8-.55 5.9-.15 8.2 1.1 2.3-1.25 5.4-1.65 8.2-1.1V4.25C17.4 3.7 14.3 4.1 12 5.4z"/><path d="M12 5.4v12.45"/></svg>
+                <span data-i18n="study_group">Study Group</span>
+            </button>
+        </div>
+        <div class="nav-spacer"></div>
+        <div class="conn-pill" id="connPill" title="Connection">
+            <span class="dot"></span><span id="connText">Direct</span>
+        </div>
+        <button class="nav-item" data-view="settings">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span data-i18n="settings">Settings</span>
+        </button>
+    </nav>
+
+    <!-- Main -->
+    <main class="content">
+        <!-- SEARCH -->
+        <section class="view active" id="view-search">
+            <div class="search-header">
+                <div class="chip-bar" id="chipBar">
+                    <span class="sb-mark" aria-hidden="true"><img src="assets/hat-256.png" alt=""></span>
+                    <div class="chips" id="chips"></div>
+                    <input id="searchInput" class="chip-input" placeholder="Search a movie or show…" autocomplete="off" spellcheck="false">
+                    <button class="search-go" id="searchGo" title="Search">
+                        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                    </button>
+                </div>
+                <!-- Compact one-row toolbar: scrollable categories + Filters sheet + Sort (mirrors Watch). -->
+                <div class="ent-top srch-top">
+                    <div class="cat-pills" id="catPills"></div>
+                    <div class="ent-tools">
+                        <button class="ent-iconbtn ent-auto-btn" id="searchAutoBtn" aria-label="Auto search" title="Auto — set up automatic keyword searches"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20 13 11"/><path d="M15.5 3.2l1 2.3 2.3 1-2.3 1-1 2.3-1-2.3-2.3-1 2.3-1z" fill="currentColor" stroke="none"/><path d="M19.6 11.4l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="currentColor" stroke="none"/></svg></button>
+                        <button class="ent-iconbtn ent-filtersbtn" id="srchFiltersBtn" aria-label="Filters"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="7" r="2.3" fill="var(--bg)"/><circle cx="16" cy="12" r="2.3" fill="var(--bg)"/><circle cx="8" cy="17" r="2.3" fill="var(--bg)"/></svg><span class="ent-fbadge" id="srchFBadge" hidden></span></button>
+                        <div class="ent-selwrap">
+                            <span class="ent-selicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span>
+                            <select id="sortSelect" class="ent-sort-icon" aria-label="Sort">
+                                <option value="quality">Best quality</option>
+                                <option value="seeders">Seeders</option>
+                                <option value="size">Size</option>
+                                <option value="newest">Newest</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="ent-active" id="srchActive" hidden></div>
+                <div class="follow-mgr" id="srchFilters" hidden>
+                    <div class="fm-card">
+                        <div class="fm-head"><span class="fm-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg> Filters</span><button class="fm-close" id="srchFiltersClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+                        <div class="flt-sec">
+                            <div class="flt-label">Exclude words</div>
+                            <input id="excludeInput" class="exclude-input" placeholder="e.g. cam, hindi, hdcam — comma separated" autocomplete="off" spellcheck="false">
+                        </div>
+                        <div class="flt-sec" id="srchCarSec" hidden>
+                            <div class="flt-label">Car Mode</div>
+                            <button class="car-filter" id="carFilterBtn" type="button" aria-pressed="false">
+                                <svg class="ic" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 14h16l-1.6 4.4a1.3 1.3 0 0 1-1.2.85H6.8a1.3 1.3 0 0 1-1.2-.85L4 14z"/><path d="M12 14V3.5"/><path d="M12 4.2 18 12H12"/></svg>
+                                Car-ready only
+                            </button>
+                        </div>
+                        <button class="flt-done" id="srchFiltersDone">Show results</button>
+                    </div>
+                </div>
+                <div class="progress-line" id="progressLine" hidden>
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+            <div class="search-body">
+                <div class="results" id="results"></div>
+                <div class="empty-state" id="searchEmpty">
+                    <div class="empty-glyph"></div>
+                    <h2>Search by name — then download</h2>
+                    <p>Type a <b>movie or show title</b> (not just "movies"). Add up to four keywords; tap the pill
+                       between them to switch <b>AND</b> / <b>OR</b>. Green = every word matched, amber = some.</p>
+                    <div class="search-trending" id="searchTrending" hidden>
+                        <div class="st-label">Trending now — tap to search</div>
+                        <div class="st-chips" id="searchTrendingChips"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DOWNLOADS -->
+        <section class="view" id="view-downloads">
+            <div class="view-head">
+                <h1><span class="vmark"><img src="assets/hat-256.png" alt=""></span>Downloads</h1>
+                <div class="head-actions">
+                    <input id="magnetInput" class="magnet-input" placeholder="Paste a magnet link…" spellcheck="false">
+                    <button class="btn primary" id="addMagnetBtn">Add</button>
+                </div>
+            </div>
+            <div class="download-list" id="downloadList"></div>
+            <div class="empty-state" id="downloadsEmpty">
+                <div class="empty-glyph">↓</div>
+                <h2>No downloads yet</h2>
+                <p>Find something in Search and press Download, or paste a magnet link above.</p>
+            </div>
+        </section>
+
+        <!-- AUTO (matrix keyword search) -->
+        <section class="view" id="view-matrix">
+            <div class="view-head">
+                <h1><span class="vmark"><img src="assets/hat-256.png" alt=""></span>Auto</h1>
+                <button class="btn primary" id="mxCheckNow">Check now</button>
+            </div>
+            <div class="mx-body" id="matrixBody">
+                <div id="mxWatches" hidden></div>
+                <p class="mx-intro">Every <b>Primary</b> keyword is paired with every <b>Secondary</b> keyword and searched. Each keyword gets its own colour below — tap one to see just its results. A <b>dot</b> means new matches were found for that keyword and are waiting for you to pick. Nothing downloads on its own here. Titles you <b>schedule from Entertainment</b> appear above as exact-match watches — one best copy, grabbed automatically.</p>
+
+                <div class="mx-group">
+                    <label>Primary keywords</label>
+                    <div class="mx-pills" id="mxPrimaryPills"></div>
+                    <div class="mx-add"><input id="mxPrimaryInput" class="mx-kw" placeholder="Add a keyword…" spellcheck="false"><button class="mx-plus" data-kw="primary">+</button></div>
+                </div>
+                <div class="mx-group">
+                    <label>Secondary keywords</label>
+                    <div class="mx-pills" id="mxSecondaryPills"></div>
+                    <div class="mx-add"><input id="mxSecondaryInput" class="mx-kw" placeholder="e.g. 1080p, x265…" spellcheck="false"><button class="mx-plus" data-kw="secondary">+</button></div>
+                </div>
+                <div class="mx-group">
+                    <label>Exclude words</label>
+                    <div class="mx-pills" id="mxExcludePills"></div>
+                    <div class="mx-add"><input id="mxExcludeInput" class="mx-kw" placeholder="words to hide…" spellcheck="false"><button class="mx-plus" data-kw="exclude">+</button></div>
+                </div>
+
+                <div class="mx-opts">
+                    <div class="mx-opt"><label>Category</label><select id="mxCategory"></select></div>
+                    <div class="mx-opt"><label>Min seeders</label><input id="mxMinSeeders" type="number" min="0" value="1"></div>
+                    <div class="mx-opt"><label>Auto-check</label>
+                        <select id="mxInterval">
+                            <option value="0">Manual only</option>
+                            <option value="1">Every hour</option>
+                            <option value="3">Every 3 hours</option>
+                            <option value="6">Every 6 hours</option>
+                            <option value="12">Every 12 hours</option>
+                            <option value="24">Daily</option>
+                        </select></div>
+                </div>
+                <label class="mx-check"><input type="checkbox" id="mxAuto"> Auto-grab every new match (leave off to pick what you want — keeps your storage clean)</label>
+
+                <div class="mx-actions">
+                    <button class="btn" id="mxClearSeen">Clear history</button>
+                    <button class="btn" id="mxDownloadAll">Download all new</button>
+                </div>
+                <div class="mx-statusbar"><span id="mxStatus">Ready.</span><span id="mxProgress"></span></div>
+                <div class="mx-resultshead">
+                    <div class="mx-kwbar" id="mxKwBar" hidden></div>
+                </div>
+                <div class="mx-hint" id="mxEmpty">Add keywords, then tap <b>Check now</b>. New matches show here.</div>
+                <div class="results mx-scroll" id="mxResults"></div>
+            </div>
+        </section>
+
+        <!-- Placeholders (later stages) -->
+        <section class="view" id="view-hotscroll">
+            <!-- Compact one-row toolbar: search-icon + topics strip + order-icon. Feed gets the rest.
+                 The Scroll/Videos switch rides INSIDE this fixed overlay as its own row (so it floats over
+                 the full-screen reel and slides away with the toolbar in immersive mode). -->
+            <!-- HOT LANDING: four carved-plaque cards (2x2). Tap one to enter that adult world. Shown on
+                 entering Hot; back from any section returns here; back from here exits Hot. -->
+            <div class="hot-landing" id="hotLanding" hidden>
+                <div class="hl-head"><span class="hl-mark"><img src="assets/hat-256.png" alt=""></span><h1>Hot</h1></div>
+                <div class="hl-grid">
+                    <button class="hl-card hl-scroll" data-hot="scroll" type="button">
+                        <span class="hl-title">Hot Scroll</span><span class="hl-sub">Endless reels</span>
+                    </button>
+                    <button class="hl-card hl-videos" data-hot="videos" type="button">
+                        <span class="hl-title">Hot Videos</span><span class="hl-sub">Full-length</span>
+                    </button>
+                    <button class="hl-card hl-hentai" data-hot="hentai" type="button">
+                        <span class="hl-title">Hentai</span><span class="hl-sub">Animated</span>
+                    </button>
+                    <button class="hl-card hl-manga" data-hot="manga" type="button">
+                        <span class="hl-title">Manga</span><span class="hl-sub">Comics</span>
+                    </button>
+                </div>
+            </div>
+            <div class="hs-top" id="hsTop">
+                <button class="ent-iconbtn" id="hsSearchBtn" aria-label="Add interests"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+                <div class="hs-topics" id="hsTopics"></div>
+                <button class="ent-iconbtn hs-priv-top" id="hsPrivTop" aria-label="Private Browse" title="Private Browse off"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg></button>
+                <button class="ent-iconbtn hs-auto" id="hsAuto" aria-label="Auto-scroll" title="Auto-scroll"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v10"/><polyline points="8 11 12 15 16 11"/><path d="M5 19h14"/></svg></button>
+                <div class="ent-searchwrap hs-searchwrap" id="hsSearchWrap" hidden>
+                    <div class="chip-bar" id="hsChipBar">
+                        <div class="chips" id="hsChips"></div>
+                        <input id="hsInput" class="chip-input" placeholder="Add interests…" autocomplete="off" spellcheck="false">
+                        <button class="search-go" id="hsGo" title="Apply">
+                            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                        </button>
+                    </div>
+                    <button class="ent-iconbtn" id="hsSearchClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+                </div>
+            </div>
+            <div class="hs-scroll" id="hsScroll">
+                <div class="hs-feed" id="hsFeed"></div>
+                <div class="cat-loader" id="hsLoader" hidden>Loading…</div>
+            </div>
+        </section>
+        <!-- STUDY (Education world — books, videos, lecture series, course torrents) -->
+        <section class="view" id="view-studyscroll">
+            <div class="ss-topbar">
+                <div class="ss-title"><span class="ss-dot"></span> Study Scroll</div>
+                <div class="ss-sub" id="ssSub">Exam-focused short lessons</div>
+            </div>
+            <div class="ss-reel" id="ssReel"></div>
+        </section>
+        <section class="view" id="view-study">
+            <div class="study-head">
+                <div class="study-hero">
+                    <div class="study-hero-ic" id="studyHeroIc" aria-hidden="true"></div>
+                    <div class="study-hero-tx">
+                        <h1 data-i18n="study">Study</h1>
+                        <p data-i18n="study_sub">Learn anything: courses, exams and books, free, in any language.</p>
+                    </div>
+                </div>
+                <div class="study-search" id="studySearchWrap">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg>
+                    <input id="studyQ" type="search" enterkeyhint="search" data-i18n-ph="study_ph" placeholder="Search a subject, topic or exam…">
+                </div>
+                <div class="study-tabs" id="studyTabs">
+                    <button class="study-tab active" data-stab="learn">Learn</button>
+                    <button class="study-tab" data-stab="syllabus" data-i18n="my_exams">My exam</button>
+                    <button class="study-tab" data-stab="lectures" data-i18n="lectures">Lecture series</button>
+                    <button class="study-tab" data-stab="educators" data-i18n="educators">Educators</button>
+                    <button class="study-tab" data-stab="library" data-i18n="library">Library</button>
+                    <button class="study-tab" data-stab="ca" data-i18n="current_affairs">Current Affairs</button>
+                </div>
+                <div class="study-exams" id="studyExams"></div>
+            </div>
+            <div class="study-body" id="studyBody"></div>
+        </section>
+        <!-- STARS (performer directory) -->
+        <section class="view" id="view-stars">
+            <div class="view-head">
+                <h1><span class="vmark"><img src="assets/hat-256.png" alt=""></span>Stars</h1>
+                <div class="head-actions">
+                    <div class="stars-modebar" id="starsModebar">
+                        <button class="sm-tab active" id="smDiscover" type="button" aria-pressed="true">Discover</button>
+                        <button class="sm-tab" id="smFollowing" type="button" aria-pressed="false">
+                            <svg class="ic" viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.3l2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.5l5.9-.9z"/></svg>
+                            <span class="sm-count" id="smCount" hidden></span>
+                        </button>
+                    </div>
+                    <button id="starsRefresh" class="stars-refresh" title="Refresh" aria-label="Refresh"></button>
+                    <input id="starSearch" class="magnet-input" placeholder="Search a performer…" spellcheck="false">
+                    <button class="ent-iconbtn ent-filtersbtn" id="starFiltersBtn" aria-label="Categories"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="7" r="2.3" fill="var(--bg)"/><circle cx="16" cy="12" r="2.3" fill="var(--bg)"/><circle cx="8" cy="17" r="2.3" fill="var(--bg)"/></svg><span class="ent-fbadge" id="starFBadge" hidden></span></button>
+                    <div class="ent-selwrap sf-sortbtn" id="starSortSlot" title="Sort"></div>
+                </div>
+            </div>
+            <div class="stars-body" id="starsBody">
+                <div id="starsGridWrap">
+                    <!-- Active category pill (shown when a category is selected) -->
+                    <div class="star-active-cat" id="starActiveCat" hidden></div>
+                    <div class="stars-grid" id="starsGrid"></div>
+                    <div class="stars-empty" id="starsEmpty" hidden></div>
+                    <div class="cat-loader" id="starsLoader" hidden>Loading…</div>
+                </div>
+                <div id="starDetail" hidden></div>
+                <!-- Category filter sheet -->
+                <div class="follow-mgr" id="starFilters" hidden>
+                    <div class="fm-card">
+                        <div class="fm-head"><span class="fm-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="7" r="2.3" fill="var(--bg-elev)"/><circle cx="16" cy="12" r="2.3" fill="var(--bg-elev)"/><circle cx="8" cy="17" r="2.3" fill="var(--bg-elev)"/></svg> Categories</span><button class="fm-close" id="starFiltersClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+                        <div class="flt-sec">
+                            <div class="star-cats-grid" id="starCatsGrid"></div>
+                        </div>
+                        <button class="flt-done" id="starFiltersDone">Show results</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="view" id="view-movies">
+            <!-- Compact one-row toolbar: media segment + sort + search (search expands over the row). -->
+            <div class="ent-top" id="movTop">
+                <div class="ent-seg" id="movMedia" role="tablist">
+                    <button class="ent-seg-btn active" data-media="all">All</button>
+                    <button class="ent-seg-btn" data-media="tv">Series</button>
+                    <button class="ent-seg-btn" data-media="movie">Movies</button>
+                </div>
+                <!-- Active search shows as a removable keyword pill here, freeing the toolbar (sort stays usable). -->
+                <div class="ent-qpill" id="movQPill" hidden></div>
+                <div class="ent-tools">
+                    <button class="ent-iconbtn ent-filtersbtn" id="movFiltersBtn" aria-label="Filters"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="7" r="2.3" fill="var(--bg)"/><circle cx="16" cy="12" r="2.3" fill="var(--bg)"/><circle cx="8" cy="17" r="2.3" fill="var(--bg)"/></svg><span class="ent-fbadge" id="movFBadge" hidden></span></button>
+                    <div class="ent-selwrap sf-sortbtn">
+                        <span class="ent-selicon"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4v16M7 20l-3-3M7 20l3-3M17 20V4M17 4l-3 3M17 4l3 3"/></svg></span>
+                        <select id="movSort" class="ent-sort-icon" aria-label="Sort">
+                            <option value="popular">Popular</option>
+                            <option value="top">Top rated</option>
+                            <option value="new">Newest</option>
+                            <option value="voted">Most voted</option>
+                        </select>
+                    </div>
+                    <button class="ent-iconbtn" id="movSearchBtn" aria-label="Search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.5" y2="16.5"/></svg></button>
+                </div>
+                <div class="ent-searchwrap" id="movSearchWrap" hidden>
+                    <input id="movSearch" class="ent-searchinput" placeholder="Search movies & series…" spellcheck="false">
+                    <button class="ent-iconbtn" id="movSearchClose" aria-label="Close search"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+                </div>
+            </div>
+            <!-- Entertainment only: Anime. ALL adult worlds (Hentai anime, Hentai manga, full Videos) now live
+                 together in the HOT section's top switch — never mixed into Watch. -->
+            <div class="ent-worlds" id="movWorlds">
+                <!-- Year quick filter FIRST (most used), then a slim Anime pill: the old full-width Anime banner cost a whole row. -->
+                <button type="button" class="ent-yearq" id="movYearQ" aria-haspopup="listbox" aria-expanded="false" aria-label="Filter by year"><span class="yq-l">Year</span><svg class="yq-c" viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><path d="M5 8h14l-7 9z"/></svg></button>
+                <div class="ent-world-slot ent-world-slot--sm">
+                <button class="ent-anime-btn ent-anime-btn--sm" id="movAnimeTab" aria-label="Browse anime series and films">
+                    <span class="ent-anime-ic"><svg class="ent-shuriken" viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><g class="ent-shuriken-spin"><polygon points="12,1 16,10 23,12 14,16 12,23 8,14 1,12 10,8"/><circle cx="12" cy="12" r="2.2" fill="rgba(0,0,0,.3)"/></g></svg></span>
+                    <span class="ent-anime-tx"><span class="an-l" style="--i:0">A</span><span class="an-l" style="--i:1">n</span><span class="an-l" style="--i:2">i</span><span class="an-l" style="--i:3">m</span><span class="an-l" style="--i:4">e</span></span>
+                    <span class="ent-anime-hint">Series &amp; films</span>
+                </button>
+                </div>
+            </div>
+            <!-- Thin bar of currently-applied filters (platform / language / genre) — removable chips.
+                 Hidden entirely when nothing is applied, so the resting view is one clean toolbar row. -->
+            <div class="ent-active" id="movActive" hidden></div>
+            <!-- All platform / language / genre options live here now, opened from the Filters button.
+                 Same element IDs as before, so renderPlatforms / fillLangs / renderGenres are unchanged. -->
+            <div class="follow-mgr" id="movFilters" hidden>
+                <div class="fm-card">
+                    <div class="fm-head"><span class="fm-title"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/><circle cx="10" cy="7" r="2.3" fill="var(--bg-elev)"/><circle cx="16" cy="12" r="2.3" fill="var(--bg-elev)"/><circle cx="8" cy="17" r="2.3" fill="var(--bg-elev)"/></svg> Filters</span><button class="fm-close" id="movFiltersClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button></div>
+                    <div class="flt-sec">
+                        <div class="flt-label">Platform</div>
+                        <div class="ent-platforms" id="movPlatforms"></div>
+                    </div>
+                    <div class="flt-sec">
+                        <div class="flt-label">Language</div>
+                        <div class="ent-selwrap ent-langwrap">
+                            <span class="ent-selicon" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.6 2.6 2.6 15.4 0 18M12 3c-2.6 2.6-2.6 15.4 0 18"/></svg></span>
+                            <select id="movLang" class="ent-sort-icon" aria-label="Original language">
+                                <option value="">Any language</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="flt-sec">
+                        <div class="flt-label">Year</div>
+                        <!-- Combobox: type a 4-digit year, or open the inverted-triangle list. Enter/blur applies. -->
+                        <div class="yr-combo" id="movYear">
+                            <div class="yr-field">
+                                <span class="yr-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg></span>
+                                <input id="movYearInp" class="yr-inp" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" spellcheck="false" placeholder="Any year" role="combobox" aria-expanded="false" aria-controls="movYearList" aria-autocomplete="list" aria-label="Release year">
+                                <button type="button" class="yr-caret" id="movYearBtn" aria-label="Show years" aria-haspopup="listbox" tabindex="-1"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M5 8h14L12 17.5z" fill="currentColor"/></svg></button>
+                            </div>
+                            <div class="yr-list" id="movYearList" role="listbox" aria-label="Release years" hidden></div>
+                        </div>
+                    </div>
+                    <div class="flt-sec">
+                        <div class="flt-label">Genre</div>
+                        <div class="ent-genres" id="movGenres"></div>
+                    </div>
+                    <button class="flt-done" id="movFiltersDone">Show results</button>
+                </div>
+            </div>
+            <div class="stars-body" id="movBody">
+                <div id="movGridWrap">
+                    <div class="mov-grid" id="movGrid"></div>
+                    <div class="cat-loader" id="movLoader" hidden>Loading…</div>
+                </div>
+                <div id="movDetail" hidden></div>
+                <div id="eduBody" hidden></div>
+            </div>
+        </section>
+        <section class="view" id="view-tube"></section>
+        <section class="view" id="view-library">
+            <div class="view-head"><h1><span class="vmark"><img src="assets/hat-256.png" alt=""></span><span id="libTitle">Library</span></h1>
+                <div class="head-actions">
+                    <div class="lib-switch" id="libHotNav" hidden></div>
+                    <button class="lib-iconbtn" id="libDownloadsBtn" title="Downloads / Status" aria-label="Downloads"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="3" x2="12" y2="15"/><polyline points="7,10 12,15 17,10"/><line x1="4" y1="20" x2="20" y2="20"/></svg><span class="nav-badge" id="dlBadgeLibBtn" hidden>0</span></button>
+                    <button class="lib-iconbtn" id="nearbyBtn" title="Nearby Sharing" aria-label="Nearby Sharing"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" d="M4 9a11 11 0 0 1 16 0M7 12.5a6.5 6.5 0 0 1 10 0"/><circle cx="12" cy="17" r="1.5" fill="currentColor"/></svg></button>
+                    <button class="lib-iconbtn" id="libSelectBtn" title="Select multiple" aria-label="Select multiple"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></button>
+                </div>
+            </div>
+            <div class="strm-scroll">
+                <div id="libList" class="dl-list"></div>
+                <div id="libDetail" hidden></div>
+                <div class="empty-state" id="libEmpty"><div class="empty-glyph">▦</div><h2>Nothing here yet</h2>
+                    <p>Anything in your download folder — films, series, episodes — shows up here with artwork, ready to watch.</p></div>
+            </div>
+            <div class="lib-selbar" id="libSelBar" hidden>
+                <span class="lib-selcount" id="libSelCount">0 selected</span>
+                <div class="lib-selbar-btns">
+                    <button class="btn" id="libSelAll">Select all</button>
+                    <button class="btn" id="libSelSend" hidden>Send</button>
+                    <button class="btn" id="libSelStudy">Add to Study Library</button>
+                    <button class="btn" id="libSelHot" hidden>Add to Hot Library</button>
+                    <button class="btn" id="libSelNormal" hidden>Move to Library</button>
+                    <button class="btn primary" id="libSelDone">Done</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- THE TAVERN (anonymous world chat — The-Cap-only; hidden in the White edition) -->
+        <section class="view" id="view-tavern">
+            <div class="tav-head">
+                <div class="tav-brand">
+                    <span class="tav-mark" id="tavMark" aria-hidden="true"></span>
+                    <div class="tav-brand-tx">
+                        <h1 id="tavTitle">Tavern</h1>
+                        <p id="tavSub">The crew's anonymous world chat</p>
+                    </div>
+                </div>
+                <button class="tav-notes-btn" id="tavNotesBtn" title="Tell the developer" aria-label="Notes to the developer">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>
+                </button>
+            </div>
+            <div class="tav-notes-panel" id="tavNotesPanel" hidden></div>
+            <div class="tav-body" id="tavBody"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="view" id="view-settings">
+            <div class="view-head"><h1><span class="vmark"><img src="assets/hat-256.png" alt=""></span>Settings</h1></div>
+            <div class="settings-body" id="settingsBody"></div>
+            <div class="settings-body set-repair-wrap">
+                <div class="set-repair">
+                    <span class="set-repair-txt">Something not working? Run a quick self-check — it restarts anything that stopped.</span>
+                    <button class="btn small" id="repairBtn">Repair</button>
+                </div>
+                <div class="repair-results" id="repairResults"></div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<!-- Preview panel -->
+<div class="panel-scrim" id="panelScrim"></div>
+<aside class="preview-panel" id="previewPanel"></aside>
+
+<!-- Player -->
+<div class="player-scrim" id="playerScrim" hidden>
+    <div class="player-box">
+        <div class="player-top">
+            <span id="playerTitle"></span>
+            <button class="player-close" id="playerClose" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
+        </div>
+        <video id="player" controls autoplay></video>
+        <div class="player-status" id="playerStatus"></div>
+    </div>
+</div>
+
+<!-- Now Playing bar (controls the mpv window) -->
+<div class="now-playing" id="nowPlaying" hidden>
+    <div class="np-icon"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></div>
+    <div class="np-info">
+        <div class="np-title" id="npTitle"></div>
+        <div class="np-progress"><div class="np-fill" id="npFill"></div></div>
+    </div>
+    <div class="np-time" id="npTime"></div>
+    <div class="np-controls">
+        <button class="np-btn" id="npPause" title="Pause"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg></button>
+        <button class="np-btn" id="npStop" title="Stop"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor"/></svg></button>
+    </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<!-- Sign-in gate (shown only when a backend is connected) -->
+<div class="auth-gate" id="authGate" hidden>
+    <div class="auth-card" id="authCard"></div>
+</div>
+
+<script src="ios-bridge.js"></script>
+<script src="android-bridge.js"></script>
+<script src="qrcode.js?v=1"></script>
+<script src="taste.js?v=1"></script>
+<script src="brain.js?v=1"></script>
+<script src="exams.js?v=1"></script>
+<script src="courses.js?v=1"></script>
+<script src="media-id.js?v=1"></script>
+<script src="content-filter.js?v=1"></script>
+<script src="app.js?v=4"></script>
+<script src="books.js?v=1"></script>
+<script src="study-learn.js?v=1"></script>
+<script src="sf-data.js?v=1"></script>
+<script src="sf-anim.js?v=1"></script>
+<script src="sf-detail.js?v=1"></script>
+<script src="sf-videos.js?v=1"></script>
+<script src="watch-quick.js?v=1"></script>
+<script src="link.js?v=6"></script>
+<script src="link-library.js?v=4"></script>
+<script src="link-front.js?v=2"></script>
+<script src="share-hub.js?v=1"></script>
+<script src="sync.js?v=1"></script>
+<script src="long-feed.js?v=1"></script>
+<script src="dtap-like.js?v=2"></script>
+<script src="locale-ping.js"></script>
+<script src="pc-signin.js?v=1"></script>
+<script src="settings-phone.js?v=1"></script>
+<script src="safe-ui.js?v=1"></script>
+<script src="update-nag.js?v=2"></script>
+<script src="tutorial.js?v=1"></script>
+<script src="creator-share.js?v=1"></script>
+<script src="stars-dir.js?v=1"></script>
+<script src="anime-browse.js?v=1"></script>
+<script src="smoothness.js?v=1"></script>
+<script src="hotworld-data.js?v=1"></script>
+<script src="hotworld.js?v=1"></script>
+<script src="chat-crypto.js?v=1"></script>
+<script src="chat-avatars.js?v=2"></script>
+<script src="chat.js?v=4"></script>
+<script src="share-card.js?v=1"></script>
+</body>
+</html>

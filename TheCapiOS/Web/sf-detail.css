@@ -1,0 +1,137 @@
+/* =====================================================================================
+   STUDY MODE FUSION — BOOK DETAIL sheet (board panel 7).  Owned by sf-detail.js.
+   Authority: The_Cap_Study_Mode_Fusion_Developer_Spec.docx + 00_visual_concept_board.png.
+   REUSES the --hs-* tokens + .hs-stone/.hs-gold-rim/.hs-card/.hs-engraved materials and the
+   .is-verified glint already defined in study-fusion.css — this file NEVER redefines a token.
+   The sheet root carries class .sf so those tokens resolve (and flip to ivory under light /
+   white-edition via study-fusion.css's own theme selectors). All classes here are prefixed
+   sfd- so they can't collide with books.css (bk-) or study-fusion.css (sf- / hs-).
+   Flat materials only (gradient + shadow + transform + opacity) — no backdrop-filter/blur.
+   ===================================================================================== */
+
+/* ----- scrim + sheet shell ----- */
+.sfd-scrim { position: fixed; inset: 0; z-index: 4000; display: flex; align-items: flex-end; justify-content: center;
+  background: rgba(0,0,0,.55); opacity: 0; transition: opacity var(--t-portal, 320ms) var(--e-out, ease);
+  -webkit-tap-highlight-color: transparent; }
+.sfd-scrim.show { opacity: 1; }
+
+.sfd-sheet { position: relative; width: 100%; max-width: 520px; max-height: 92vh; display: flex; flex-direction: column;
+  border-radius: 22px 22px 0 0; padding: 0; color: var(--hs-ink);
+  box-shadow: 0 -10px 40px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.10);
+  border-top: 1.5px solid color-mix(in srgb, var(--hs-gold) 55%, transparent);
+  transform: translateY(102%); transition: transform var(--t-portal, 320ms) var(--e-portal, cubic-bezier(.22,.75,.2,1)); }
+.sfd-scrim.show .sfd-sheet { transform: translateY(0); }
+
+/* grab handle + close */
+.sfd-grip { width: 42px; height: 5px; border-radius: 3px; margin: 9px auto 2px; flex: 0 0 auto;
+  background: color-mix(in srgb, var(--hs-gold) 45%, transparent); }
+.sfd-x { position: absolute; top: 8px; right: 8px; z-index: 2; width: 44px; height: 44px; border: 0; cursor: pointer;
+  border-radius: 10px; display: flex; align-items: center; justify-content: center; color: var(--hs-ink);
+  background: color-mix(in srgb, var(--hs-ink) 10%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 28%, transparent); }
+.sfd-x:active { transform: scale(.94); }
+
+/* Clear the bottom nav bar + the gesture/safe area so the Download button never sits right on top
+   of (or behind) the navigation — the owner's "download prompt is very near the navigation" fix. */
+.sfd-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 6px 18px calc(24px + 72px + max(env(safe-area-inset-bottom), var(--sab, 0px))); }
+
+/* ----- hero: cover + meta ----- */
+.sfd-hero { display: flex; gap: 16px; align-items: flex-start; margin-top: 4px; }
+.sfd-cover { flex: 0 0 112px; width: 112px; }
+.sfd-cover-frame { position: relative; aspect-ratio: 2/3; border-radius: 11px; overflow: hidden; background: var(--hs-raise); }
+.sfd-cover-frame img, .sfd-cover-frame .bk-cv-img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sfd-cover-frame .sf-tile, .sfd-cover-frame .bk-tile { width: 100%; height: 100%; }
+
+.sfd-meta { flex: 1 1 auto; min-width: 0; padding-top: 2px; }
+.sfd-title { font-size: 19px; font-weight: 800; line-height: 1.22; margin: 0; letter-spacing: .1px;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sfd-author { font-size: 13.5px; color: var(--hs-ink-dim); margin-top: 5px; }
+.sfd-sub { font-size: 12px; color: var(--hs-ink-dim); margin-top: 6px; line-height: 1.4; }
+.sfd-rating { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--hs-gold); }
+.sfd-rating .sfd-rcount { color: var(--hs-ink-dim); font-weight: 500; }
+.sfd-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.sfd-tag { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; color: var(--hs-ink-dim);
+  background: color-mix(in srgb, var(--hs-ink) 7%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 18%, transparent); }
+
+.sfd-rule { margin: 16px 0 14px; }
+
+/* ----- description ----- */
+.sfd-sec-h { font-size: 13px; font-weight: 800; letter-spacing: .3px; text-transform: uppercase; color: var(--hs-ink-dim); margin: 0 0 7px; }
+.sfd-desc { font-size: 13.5px; line-height: 1.5; color: var(--hs-ink); margin-bottom: 16px; }
+.sfd-desc.sfd-clamp .sfd-desc-body { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.sfd-more-btn { margin-top: 4px; background: none; border: 0; cursor: pointer; padding: 0; font-size: 12.5px; font-weight: 700; color: var(--hs-gold); }
+
+/* ----- format pills ----- */
+.sfd-fmts-wrap { margin-bottom: 16px; }
+.sfd-fmts { display: flex; flex-wrap: wrap; gap: 8px; }
+.sfd-pill { position: relative; border: 0; cursor: pointer; padding: 8px 14px; min-height: 44px; box-sizing: border-box;
+  display: inline-flex; flex-direction: column; align-items: center; justify-content: center;
+  border-radius: 11px; font: 700 12.5px/1 inherit;
+  color: var(--hs-ink); background: var(--hs-raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 24%, transparent);
+  transition: box-shadow var(--t-tap, 110ms) var(--e-standard, ease), transform var(--t-tap, 110ms) var(--e-standard, ease); }
+.sfd-pill:active { transform: scale(.96); }
+.sfd-pill .sfd-pill-sz { display: block; margin-top: 3px; font-size: 10px; font-weight: 500; color: var(--hs-ink-dim); }
+.sfd-pill.on { color: #06241f; background: linear-gradient(135deg, var(--hs-teal), var(--hs-teal-deep));
+  box-shadow: inset 0 1px 1px rgba(255,255,255,.25), inset 0 -1px 1px rgba(0,0,0,.25); }
+.sfd-pill.on .sfd-pill-sz { color: rgba(4,33,30,.7); }
+.sfd-fmts-note { font-size: 11.5px; color: var(--hs-ink-dim); }
+.sfd-chap-note { margin-top: 10px; line-height: 1.4; }
+
+/* ----- manga volume rows ----- */
+.sfd-vols { display: flex; flex-direction: column; gap: 9px; margin-bottom: 16px; }
+.sfd-vol { display: flex; align-items: center; gap: 10px; padding: 11px 13px; border-radius: 12px;
+  background: var(--hs-raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 20%, transparent); }
+.sfd-vol-label { flex: 1 1 auto; min-width: 0; font-size: 13.5px; font-weight: 700; }
+.sfd-vol-sub { font-size: 11px; font-weight: 500; color: var(--hs-ink-dim); margin-top: 2px; }
+.sfd-vol-dl { flex: 0 0 auto; width: 44px; height: 44px; border: 0; cursor: pointer; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center; color: var(--hs-bg);
+  background: linear-gradient(180deg, var(--hs-gold-hi), var(--hs-gold-lo)); box-shadow: 0 2px 5px rgba(0,0,0,.35); }
+.sfd-vol-dl:active { transform: scale(.94); }
+.sfd-vol-dl:disabled { opacity: .5; cursor: default; }
+
+/* ----- actions: ONE dominant (Download) + two quiet secondary (Read / Save) ----- */
+.sfd-actions { display: flex; flex-direction: column; gap: 10px; }
+.sfd-dl { width: 100%; min-height: 50px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 9px;
+  font: 800 15.5px/1 inherit; color: #2a1d02; /* hs-gold-rim supplies the gold material + border */ }
+.sfd-dl:active { transform: scale(.99) translateY(1px); }
+.sfd-dl:disabled { filter: saturate(.5) opacity(.6); cursor: default; }
+.sfd-secondary { display: flex; gap: 10px; }
+.sfd-sec-btn { flex: 1 1 0; min-height: 44px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 7px;
+  font: 700 13.5px/1 inherit; color: var(--hs-ink); border: 0; border-radius: 13px;
+  background: var(--hs-raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 26%, transparent);
+  transition: transform var(--t-tap, 110ms) var(--e-standard, ease), box-shadow var(--t-tap, 110ms) var(--e-standard, ease); }
+.sfd-sec-btn:active { transform: scale(.98); }
+.sfd-sec-btn:disabled { opacity: .45; cursor: default; }
+.sfd-sec-btn.on { color: var(--hs-gold); box-shadow: inset 0 0 0 1px var(--hs-gold); }
+
+/* ----- download progress (swaps in for the actions) ----- */
+.sfd-prog { margin-top: 2px; }
+.sfd-prog-bar { position: relative; height: 12px; border-radius: 999px; overflow: hidden; background: color-mix(in srgb, var(--hs-ink) 12%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold-lo) 55%, transparent); }
+.sfd-prog-fill { position: absolute; inset: 0 auto 0 0; width: 0%; border-radius: 999px;
+  background: linear-gradient(90deg, var(--hs-gold-lo), var(--hs-gold) 55%, var(--hs-gold-hi));
+  transition: width 320ms var(--e-standard, ease); }
+/* indeterminate sweep for searching/connecting/verifying (unknown total) */
+.sfd-prog-bar.sfd-indet .sfd-prog-fill { width: 38% !important; animation: sfd-indet 1150ms var(--e-standard, ease) infinite; }
+@keyframes sfd-indet { 0% { transform: translateX(-120%); } 100% { transform: translateX(320%); } }
+.sfd-prog-bar.sfd-err { box-shadow: inset 0 0 0 1px #d9534f; }
+.sfd-prog-bar.sfd-err .sfd-prog-fill { background: #d9534f; width: 100% !important; animation: none; transform: none; }
+
+.sfd-prog-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; }
+.sfd-prog-label { font-size: 13px; font-weight: 700; color: var(--hs-ink); display: flex; align-items: center; gap: 7px; min-width: 0; }
+.sfd-prog-label .sfd-check { color: var(--hs-gold); display: none; }
+.sfd-prog.sfd-done .sfd-prog-label .sfd-check { display: inline-flex; }
+.sfd-prog-retry { display: none; border: 0; cursor: pointer; padding: 8px 16px; min-height: 44px; box-sizing: border-box; border-radius: 11px; font: 700 12.5px/1 inherit;
+  color: var(--hs-ink); background: var(--hs-raise); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--hs-gold) 40%, transparent); }
+.sfd-prog.sfd-err .sfd-prog-retry { display: inline-flex; align-items: center; gap: 6px; }
+.sfd-prog.sfd-err .sfd-prog-label { color: #e07a77; }
+
+/* Read-now destination row that appears on verified completion (local fly-to-library feel) */
+.sfd-readnow { display: none; margin-top: 12px; }
+.sfd-prog.sfd-done + .sfd-readnow { display: block; }
+
+@media (prefers-reduced-motion: reduce) {
+  .sfd-scrim, .sfd-sheet { transition-duration: 120ms; }
+  .sfd-prog-bar.sfd-indet .sfd-prog-fill { animation: none; transform: none; width: 60% !important; opacity: .7; }
+  .sfd-prog-fill { transition-duration: 1ms; }
+}

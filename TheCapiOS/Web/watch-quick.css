@@ -1,0 +1,33 @@
+/* Watch quick row: the Year filter sits in FRONT (it is the most used one) and Anime becomes a slim pill.
+   The old full-width Anime banner (with its mascot crew and hint line) cost a whole row. */
+#movWorlds { padding: 2px 14px 6px; gap: 8px; overflow: visible; align-items: center; }
+#movWorlds .wm-layer { display: none !important; }              /* the mascot head-room is not needed on a slim pill */
+.ent-world-slot--sm { flex: 0 0 auto; }
+.ent-anime-btn--sm { height: 34px; padding: 0 13px 0 10px !important; font-size: 13px; gap: 6px; box-shadow: 0 2px 8px rgba(232,168,42,.35); }
+.ent-anime-btn--sm .ent-anime-hint { display: none; }
+.ent-anime-btn--sm .ent-anime-ic svg { width: 16px; height: 16px; }
+/* gentle life: a soft light sweep every few seconds + a slow spin of the sparkle (purely decorative, off for reduced-motion) */
+.ent-anime-btn--sm { position: relative; overflow: hidden; }
+.ent-anime-btn--sm::after { content: ""; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); transform: skewX(-18deg); animation: animeSheen 4.5s ease-in-out infinite; }
+.ent-anime-btn--sm .ent-anime-ic svg { animation: animeSpin 9s linear infinite; }
+@keyframes animeSheen { 0%, 60% { left: -60%; } 100% { left: 130%; } }
+@keyframes animeSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .ent-anime-btn--sm::after, .ent-anime-btn--sm .ent-anime-ic svg { animation: none; } }
+
+.ent-yearq { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px 0 14px;
+    border-radius: 999px; border: 1px solid var(--border-strong, rgba(255,255,255,.18)); background: var(--bg-elev, rgba(255,255,255,.05));
+    color: var(--text, #f5f5f7); font-size: 13px; font-weight: 700; letter-spacing: .2px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; transition: border-color .15s, background .15s, color .15s; }
+.ent-yearq .yq-c { color: var(--accent, #e8be55); transition: transform .18s ease; }
+.ent-yearq[aria-expanded="true"] .yq-c { transform: rotate(180deg); }
+.ent-yearq.has { border-color: var(--accent, #e8be55); color: var(--accent, #e8be55); background: rgba(232,190,85,.10); }
+.ent-yearq:active { transform: scale(.96); }
+@media (hover: hover) { .ent-yearq:hover { border-color: var(--accent, #e8be55); } }
+
+/* the dropdown: the same year combobox as in Filters, lifted into a small floating panel */
+#movYearPop { position: fixed; z-index: 160; width: min(320px, calc(100vw - 24px)); max-height: min(72vh, 480px); overflow: auto;
+    background: var(--bg-elev, #1c1c1e); border: 1px solid var(--border-strong, rgba(255,255,255,.18)); border-radius: 16px;
+    padding: 10px; box-shadow: 0 18px 50px rgba(0,0,0,.55); }
+#movYearPop[hidden] { display: none; }
+#movYearPop .yr-sec-lbl { display: none; }
