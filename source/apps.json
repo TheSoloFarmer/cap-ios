@@ -1,0 +1,42 @@
+{
+    "name": "The Cap (iOS, phase 1)",
+    "identifier": "app.capdeck.cap-ios-source",
+    "apiVersion": "2.0",
+    "subtitle": "Unofficial, not-yet-device-tested iOS build",
+    "description": "Phase 1 of a native iOS port: the same web UI the phone/PC builds use, friends Chat, account sign-in, and basic video playback. No torrents, Tor routing, Nearby Sharing, Car Mode, or push notifications yet. Compiler-verified only as of this release - has not been run on a physical iPhone. Expect rough edges.",
+    "apps": [
+        {
+            "name": "The Cap",
+            "bundleIdentifier": "app.capdeck.ios",
+            "developerName": "Jingalala",
+            "subtitle": "Phase 1 - UI shell, Chats, sign-in, playback",
+            "localizedDescription": "Early iOS build. Working: app UI, account sign-in, friends Chat (end-to-end encrypted), basic video playback. Not yet built: torrents, Tor/DoH routing, Nearby Sharing, Car Mode, push notifications. Untested on a real device as of this release.",
+            "iconURL": "",
+            "tintColor": "e8be55",
+            "size": 1206276,
+            "versions": [
+                {
+                    "version": "0.1.0",
+                    "date": "2026-12-16T12:50:00Z",
+                    "localizedDescription": "First build. UI shell + Chats + sign-in + basic playback. Not device-tested yet.",
+                    "downloadURL": "https://github.com/TheSoloFarmer/cap-ios/releases/download/v0.1.0/TheCapiOS-unsigned.ipa",
+                    "size": 1206276,
+                    "minOSVersion": "15.0"
+                }
+            ],
+            "appPermissions": {
+                "entitlements": [],
+                "privacy": []
+            }
+        }
+    ],
+    "news": [
+        {
+            "title": "Phase 1 published",
+            "identifier": "cap-ios-phase1",
+            "caption": "Chat, sign-in, and playback - no torrents/Tor/Car Mode yet",
+            "date": "2026-12-16T12:50:00Z",
+            "tintColor": "e8be55"
+        }
+    ]
+}
